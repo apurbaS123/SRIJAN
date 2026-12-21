@@ -17,10 +17,8 @@ import { CREATOR_SHARE } from "@/lib/domain/config";
 export default function BrandsPage() {
   return (
     <>
-      <div className="container page narrow">
-        <span className="tag" style={{ background: "var(--violet)", color: "#fff", alignSelf: "flex-start" }}>
-          For brands
-        </span>
+      <div className="container page section-purple narrow">
+        <div><span className="tag">For brands</span></div>
         <h1>Plan an influencer campaign with us</h1>
         <p className="muted">
           Book a free 30-minute call. A campaign manager handles everything after that — creator shortlist, contracts, content

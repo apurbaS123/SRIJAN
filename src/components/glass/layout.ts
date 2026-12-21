@@ -14,7 +14,16 @@ import { body as bodyFont, display as displayFont } from "@/lib/fonts";
 export const DISPLAY = displayFont.style.fontFamily;
 export const BODY = bodyFont.style.fontFamily;
 
-export type Fill = string | { dir: "v" | "h"; stops: string[] };
+// Canvas and WebGL need resolved colours, including when the theme changes.
+export function heroPalette() {
+  const style = getComputedStyle(document.documentElement);
+  const read = (key: string) => style.getPropertyValue("--" + key).trim();
+  return {
+    bg: read("bg"), glass: read("surface"), exposure: Number(read("hero-exposure")), ink: read("ink"), muted: read("muted"),
+    lime: read("lime"), purple: read("purple"), onLime: read("on-lime"), onPurple: read("on-purple"),
+    link: read("link"),
+  };
+}
 
 export interface Item {
   id: string;
@@ -32,8 +41,9 @@ export interface Item {
   family: string;
   /** Letter spacing in em. */
   tracking: number;
-  fill: Fill;
-  hoverFill?: Fill;
+  fill: string;
+  hoverFill?: string;
+  labelColor?: string;
   align: "left" | "right";
   href?: string;
   /**
@@ -65,6 +75,8 @@ export interface Layout {
   ph: number;
   S: number;
   items: Item[];
+  palette: ReturnType<typeof heroPalette>;
+  facets: { color: string; points: number[][] }[];
 }
 
 export interface Content {
@@ -134,12 +146,8 @@ export const COPY = {
   footL: "© Srijan · Made in India",
 };
 
-const WHITE = (a: number) => `rgba(245, 240, 255, ${a})`;
-const H1_TOP: Fill = { dir: "v", stops: ["#f5f0ff", "#cfc2ea"] };
-const H1_BRAND: Fill = { dir: "h", stops: ["#a78bfa", "#e879f9", "#f5d0fe"] };
-const ACCENT: Fill = { dir: "h", stops: ["#9f1eff", "#e879f9"] };
-
-export function computeLayout(W: number, H: number, content: Content): Layout {
+export function computeLayout(W: number, H: number, content: Content, palette: Layout["palette"]): Layout {
+  const { ink, muted, lime, purple, onLime, onPurple, link } = palette;
   const phone = W < 640;
   const portrait = H > W;
   const mx = phone ? 16 : W * 0.055;
@@ -165,9 +173,10 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   const accountSize = px(15, 13);
   const accountW = measure(content.account.label, 700, accountSize, BODY);
   const linkSize = px(15, 13);
-  const linkWs = content.navLinks.map((l) => measure(l.label, 600, linkSize, BODY));
+  const linkPad = phone ? Math.max(4, Math.min(10, (bw - 266) / 6)) : px(16, 12);
+  const linkWs = content.navLinks.map((l) => measure(l.label, 600, linkSize, BODY) + 2 * linkPad);
   const linkGap = (n: number) => linkWs.reduce((a, b) => a + b, 0) + n * (linkWs.length - 1);
-  const inlineGap = px(40, 20);
+  const inlineGap = px(16, 10);
   const inlineX = Math.max(brandEnd + px(64, 24), bw / 2 - linkGap(inlineGap) / 2);
   const inline = inlineX + linkGap(inlineGap) < bw - navPad - accountW - px(32, 16);
   const navH = inline ? Math.max(bh * 0.108, 56) : Math.max(bh * 0.108, 56) + linkSize * 2.4;
@@ -191,33 +200,36 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   // ── Nav slab ────────────────────────────────────────────
   items.push({
     id: "mark", kind: "mark", group: "nav", text: "", x: navPad, cy: navCy, w: markSize, h: markSize,
-    size: markSize, weight: 800, family: DISPLAY, tracking: 0, fill: "", align: "left", href: "/", hit: navHit,
+    size: markSize, weight: 800, family: DISPLAY, tracking: 0, fill: purple, align: "left", href: "/", hit: navHit,
   });
   text({
     id: "brand", kind: "link", group: "nav", text: "srijan", x: brandX, cy: navCy,
-    size: brandSize, weight: 800, family: DISPLAY, tracking: -0.03, fill: WHITE(0.96), href: "/", hit: navHit,
+    size: brandSize, weight: 800, family: DISPLAY, tracking: -0.03, fill: ink, href: "/", hit: navHit,
   });
   // Sits on the wordmark's baseline, like the full stop it is: the dot's bottom edge and the foot
   // of the "n" are the same line.
   items.push({
     id: "brand-dot", kind: "dot", group: "nav", text: "", x: brandX + brandW + dotGap,
     cy: navCy + baselineDrop(800, brandSize, DISPLAY) - dotSize / 2,
-    w: dotSize, h: dotSize, size: dotSize, weight: 400, family: DISPLAY, tracking: 0, fill: WHITE(0.96), align: "left",
+    w: dotSize, h: dotSize, size: dotSize, weight: 400, family: DISPLAY, tracking: 0, fill: ink, align: "left",
   });
   text({
     id: "account", kind: "link", group: "nav", text: content.account.label, x: bw - navPad, cy: navCy,
-    size: accountSize, weight: 700, family: BODY, tracking: 0, fill: WHITE(0.92), hoverFill: "#ffffff",
+    size: accountSize, weight: 700, family: BODY, tracking: 0, fill: ink, hoverFill: link,
     href: content.account.href, align: "right", hit: navHit,
   });
   {
     // Second row: spread the links across the slab, centred.
-    const gap = inline ? inlineGap : Math.min(px(40, 24), (bw - 2 * navPad - linkGap(0)) / (linkWs.length - 1));
+    const gap = inline ? inlineGap : Math.min(px(16, 10), (bw - 16 - linkGap(0)) / (linkWs.length - 1));
     let x = inline ? inlineX : bw / 2 - linkGap(gap) / 2;
     const cy = inline ? navCy : navH * 0.72;
     content.navLinks.forEach((l, i) => {
-      text({
-        id: `nav-${i}`, kind: "link", group: "nav", text: l.label, x, cy, size: linkSize, weight: 600, family: BODY,
-        tracking: 0, fill: WHITE(0.6), hoverFill: WHITE(1), href: l.href, hit: navHit,
+      const booking = l.href === "/book";
+      items.push({
+        id: `nav-${i}`, kind: "pill", group: "nav", text: l.label, x, cy, size: linkSize, weight: 600, family: BODY,
+        w: linkWs[i], h: Math.min(navHit, px(38, 30)), align: "left",
+        tracking: 0, fill: booking ? lime : purple, labelColor: booking ? onLime : onPurple,
+        href: l.href, hit: navHit,
       });
       x += linkWs[i] + gap;
     });
@@ -236,7 +248,7 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   const eyebrowSize = fit(COPY.eyebrow, px(11, 10), 600, BODY, 0.2);
   text({
     id: "eyebrow", kind: "text", group: "eyebrow", text: COPY.eyebrow, x: pad, cy: y, size: eyebrowSize,
-    weight: 600, family: BODY, tracking: 0.2, fill: WHITE(0.4),
+    weight: 600, family: BODY, tracking: 0.2, fill: muted,
   });
 
   const hs = Math.min(
@@ -248,7 +260,7 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   COPY.h1.forEach((line, i) => {
     text({
       id: `h1-${i}`, kind: "text", group: "h1", text: line, x: pad - hs * 0.04, cy: y, size: hs, weight: 800,
-      family: DISPLAY, tracking: -0.035, fill: i === 0 ? H1_TOP : H1_BRAND,
+      family: DISPLAY, tracking: -0.035, fill: ink,
     });
     y += hs * 0.97;
   });
@@ -260,7 +272,7 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   subLines.forEach((line, i) => {
     text({
       id: `sub-${i}`, kind: "text", group: "sub", text: line, x: pad, cy: y, size: subSize, weight: 400,
-      family: BODY, tracking: 0, fill: WHITE(0.55),
+      family: BODY, tracking: 0, fill: muted,
     });
     y += subLh;
   });
@@ -271,7 +283,7 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   const pillW = measure(COPY.cta.label, 700, btnSize, BODY) + (phone ? 32 : px(48, 36));
   items.push({
     id: "cta", kind: "pill", group: "cta", text: COPY.cta.label, x: pad, cy: y, w: pillW, h: btnH, size: btnSize,
-    weight: 700, family: BODY, tracking: 0.01, fill: "#f5f0ff", hoverFill: ACCENT, align: "left",
+    weight: 700, family: BODY, tracking: 0.01, fill: lime, labelColor: onLime, align: "left",
     href: COPY.cta.href,
   });
   // The second button sits beside the first, or under it when the row would overflow.
@@ -281,39 +293,44 @@ export function computeLayout(W: number, H: number, content: Content): Layout {
   items.push({
     id: "cta2", kind: "pill", group: "cta", text: COPY.cta2.label, x: beside ? pad + pillW + ctaGap : pad,
     cy: beside ? y : y + btnH + ctaGap, w: pill2W, h: btnH, size: btnSize,
-    weight: 700, family: BODY, tracking: 0.01, fill: "#f5f0ff", hoverFill: ACCENT, align: "left",
+    weight: 700, family: BODY, tracking: 0.01, fill: purple, labelColor: onPurple, align: "left",
     href: COPY.cta2.href,
   });
 
+  // Count the buttons towards the two 10% accents. Share the remaining
+  // colour equally along the free edge, keeping it clear of the copy.
+  const buttonArea = items.reduce((sum, it) => sum + (it.kind === "pill" ? it.w * it.h : 0), 0);
+  const area = Math.max(0, W * H * 0.2 - buttonArea);
+  const copy = items.slice(firstContent);
+  const top = Math.min(...copy.map((it) => it.cy - it.h / 2));
+  const bottom = Math.max(...copy.map((it) => it.cy + it.h / 2));
+  const right = Math.max(...copy.map((it) => it.x + it.w));
+  const width = Math.max(0, Math.min(area / ph, pw - right - pad));
+  const height = Math.max(0, Math.min(area / pw, bh - bottom - 56));
+  const side = width * ph >= height * pw;
+  const facets = side ? [
+    { color: lime, points: [[pw - width, panelY], [pw, panelY], [pw, bh]] },
+    { color: purple, points: [[pw - width, panelY], [pw, bh], [pw - width, bh]] },
+  ] : [
+    { color: purple, points: [[0, bh - height], [pw, bh - height], [pw, bh]] },
+    { color: lime, points: [[0, bh - height], [pw, bh], [0, bh]] },
+  ];
+
   const footSize = px(11, 10);
-  const footCy = panelY + ph - px(38, 22);
-
-  // Tall screens: sit the copy just above the panel's middle, as on desktop,
-  // rather than leaving the bottom half of the card empty.
+  const footCy = bh - (side ? 0 : height) - px(38, 22);
   if (portrait) {
-    const copy = items.slice(firstContent);
-    const top = Math.min(...copy.map((i) => i.cy - i.h / 2));
-    const bottom = Math.max(...copy.map((i) => i.cy + i.h / 2));
-    const dy = Math.min(panelY + (footCy - panelY) * 0.46 - (top + bottom) / 2, footCy - footSize * 3 - bottom);
-    if (dy > 0) copy.forEach((i) => (i.cy += dy));
+    const dy = (panelY + footCy - top - bottom) / 2;
+    if (dy > 0) copy.forEach((it) => (it.cy += dy));
   }
-
   text({
-    id: "foot-l", kind: "text", group: "foot", text: COPY.footL, x: pad, cy: footCy, size: footSize, weight: 500,
-    family: BODY, tracking: 0.02, fill: WHITE(0.34),
+    id: "foot-l", kind: "text", group: "foot", text: COPY.footL, x: phone ? 56 : pad, cy: footCy, size: footSize, weight: 500,
+    family: BODY, tracking: 0.02, fill: muted,
   });
 
-  return { W, H, portrait, bx: mx, by: my, bw, bh, navH, panelY, pw, ph, S, items };
+  return { palette, facets, W, H, portrait, bx: mx, by: my, bw, bh, navH, panelY, pw, ph, S, items };
 }
 
 // ── Canvas painting ───────────────────────────────────────
-
-function paint(c: CanvasRenderingContext2D, fill: Fill, x0: number, y0: number, x1: number, y1: number) {
-  if (typeof fill === "string") return fill;
-  const g = fill.dir === "v" ? c.createLinearGradient(0, y0, 0, y1) : c.createLinearGradient(x0, 0, x1, 0);
-  fill.stops.forEach((s, i) => g.addColorStop(i / (fill.stops.length - 1), s));
-  return g;
-}
 
 function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   c.beginPath();
@@ -325,7 +342,7 @@ function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number,
   c.closePath();
 }
 
-function drawText(c: CanvasRenderingContext2D, it: Item, fill: Fill, x: number) {
+function drawText(c: CanvasRenderingContext2D, it: Item, fill: string, x: number) {
   c.font = font(it.weight, it.size, it.family);
   setSpacing(c, it.tracking * it.size);
   const m = c.measureText(it.text);
@@ -333,7 +350,7 @@ function drawText(c: CanvasRenderingContext2D, it: Item, fill: Fill, x: number) 
   const d = m.fontBoundingBoxDescent ?? it.size * 0.2;
   // Same baseline the DOM puts a line-height:1 line box on.
   const base = it.cy + (a - d) / 2;
-  c.fillStyle = paint(c, fill, x, it.cy - it.size / 2, x + it.w, it.cy + it.size / 2);
+  c.fillStyle = fill;
   c.fillText(it.text, x, base);
   setSpacing(c, 0);
   return base;
@@ -353,31 +370,37 @@ export function drawPage(canvas: HTMLCanvasElement, L: Layout, hover: string | n
   c.setTransform(scale, 0, 0, scale, 0, 0);
   c.textBaseline = "alphabetic";
 
+  for (const { color, points } of L.facets) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (const [x, y] of points) c.lineTo(x, y);
+    c.fill();
+  }
+
   for (const it of L.items) {
     const on = hover === it.id;
     const x = it.align === "right" ? it.x - it.w : it.x;
     if (it.kind === "mark") {
-      const g = c.createLinearGradient(x, it.cy - it.h / 2, x + it.w, it.cy + it.h / 2);
-      ["#7c3aed", "#c026d3", "#f0abfc"].forEach((s, i) => g.addColorStop([0, 0.6, 1][i], s));
-      c.fillStyle = g;
+      c.fillStyle = it.fill;
       roundRect(c, x, it.cy - it.h / 2, it.w, it.h, it.w * 0.28);
       c.fill();
       continue;
     }
     if (it.kind === "dot") {
-      c.fillStyle = paint(c, it.fill, x, 0, x + it.w, 0);
+      c.fillStyle = it.fill;
       c.beginPath();
       c.arc(x + it.w / 2, it.cy, it.w / 2, 0, Math.PI * 2);
       c.fill();
       continue;
     }
     if (it.kind === "pill") {
-      const fill = on && it.hoverFill ? it.hoverFill : it.fill;
-      c.fillStyle = paint(c, fill, x, 0, x + it.w, 0);
+      c.fillStyle = it.fill;
+      c.filter = on ? "brightness(0.93)" : "none";
       roundRect(c, x, it.cy - it.h / 2, it.w, it.h, it.h / 2);
       c.fill();
+      c.filter = "none";
       const label: Item = { ...it, w: measure(it.text, it.weight, it.size, it.family, it.tracking) };
-      drawText(c, label, on ? "#ffffff" : "#1a002e", x + (it.w - label.w) / 2);
+      drawText(c, label, it.labelColor!, x + (it.w - label.w) / 2);
       continue;
     }
     const fill = on && it.hoverFill ? it.hoverFill : it.fill;

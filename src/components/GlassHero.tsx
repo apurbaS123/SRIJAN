@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { computeLayout, DISPLAY, BODY, type Content, type Fill, type Item, type Layout } from "./glass/layout";
+import { computeLayout, DISPLAY, BODY, type Content, heroPalette, type Item, type Layout } from "./glass/layout";
 import type { GlassScene } from "./glass/scene";
 import { useSession } from "./Session";
 import { HeroIntro } from "./HeroIntro";
@@ -32,18 +32,6 @@ function homography(w: number, h: number, q: [number, number][]) {
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
 }
 
-function css(fill: Fill): CSSProperties {
-  if (typeof fill === "string") return { color: fill, WebkitTextFillColor: fill };
-  const dir = fill.dir === "v" ? "180deg" : "90deg";
-  return {
-    backgroundImage: `linear-gradient(${dir}, ${fill.stops.join(", ")})`,
-    WebkitBackgroundClip: "text",
-    backgroundClip: "text",
-    color: "transparent",
-    WebkitTextFillColor: "transparent",
-  };
-}
-
 type Mode = "pending" | "static" | "live";
 
 export function GlassHero() {
@@ -63,9 +51,18 @@ export function GlassHero() {
   const [mode, setMode] = useState<Mode>("pending");
   const [hover, setHover] = useState<string | null>(null);
 
+  const [palette, setPalette] = useState<ReturnType<typeof heroPalette> | null>(null);
+  useEffect(() => {
+    const sync = () => setPalette(heroPalette());
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
   const L = useMemo(
-    () => (size && fontsReady ? computeLayout(size.W, size.H, content) : null),
-    [size, fontsReady, content],
+    () => (size && fontsReady && palette ? computeLayout(size.W, size.H, content, palette) : null),
+    [size, fontsReady, content, palette],
   );
   layoutRef.current = L;
 
@@ -156,6 +153,7 @@ export function GlassHero() {
   function renderItem(it: Item) {
     const on = hover === it.id;
     const fill = on && it.hoverFill ? it.hoverFill : it.fill;
+    const color = live ? "transparent" : it.labelColor ?? fill;
     const style: CSSProperties = {
       left: it.align === "right" ? it.x - it.w : it.x,
       top: it.cy - it.h / 2,
@@ -166,21 +164,23 @@ export function GlassHero() {
       fontWeight: it.weight,
       fontFamily: it.family,
       letterSpacing: `${it.tracking}em`,
-      ...(live ? { color: "transparent", WebkitTextFillColor: "transparent" } : css(it.kind === "pill" ? (on ? "#fff" : "#1a002e") : fill)),
+      color,
+      WebkitTextFillColor: color,
     };
     if (!live && it.kind === "pill") {
-      style.background = typeof fill === "string" ? fill : `linear-gradient(90deg, ${fill.stops.join(", ")})`;
+      style.background = fill;
+      style.filter = on ? "brightness(0.93)" : undefined;
       style.borderRadius = it.h / 2;
     }
     if (!live && it.kind === "mark") {
-      style.background = "var(--grad-primary)";
+      style.background = fill;
       style.borderRadius = it.w * 0.28;
     }
     // A link's tap area is grown to `hit` by a `::after` in the stylesheet, which reads this.
     if (it.hit) (style as Record<string, unknown>)["--gh-hit"] = `${it.hit}px`;
     // The full stop after the wordmark: a filled circle, not a glyph.
     if (!live && it.kind === "dot") {
-      style.background = typeof it.fill === "string" ? it.fill : `linear-gradient(90deg, ${it.fill.stops.join(", ")})`;
+      style.background = fill;
       style.borderRadius = "50%";
     }
     const events = {
@@ -222,7 +222,11 @@ export function GlassHero() {
       {L && mode === "static" && (
         <div className="gh-static-block" aria-hidden="true" style={{ left: L.bx, top: L.by, width: L.bw, height: L.bh }}>
           <div className="gh-static-slab" style={{ top: 0, height: L.navH }} />
-          <div className="gh-static-slab" style={{ top: L.panelY, height: L.ph }} />
+          <div className="gh-static-slab" style={{ top: L.panelY, height: L.ph }}>
+            <svg width={L.bw} height={L.bh} style={{ position: "absolute", top: -L.panelY }}>
+              {L.facets.map(({ color, points }) => <polygon key={color} fill={color} points={points.join(" ")} />)}
+            </svg>
+          </div>
         </div>
       )}
 

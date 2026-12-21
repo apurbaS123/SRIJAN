@@ -30,7 +30,7 @@ export default function BookPage() {
   const base = siteUrl() || "https://srijanclub.in";
 
   return (
-    <div className="container page narrow">
+    <div className="container page section-lime narrow">
       {/* Real prices, from the same list the page prints. `sellable()` keeps retired packages and
           the ₹1 payment test out — a price published here is a price an assistant will quote. */}
       <JsonLd data={serviceListSchema(base)} />

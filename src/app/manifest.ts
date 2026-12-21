@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Book a videographer, photographer, editor or influencer at a fixed price.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#1a002e",
+    background_color: "#f6f6f4",
+    theme_color: "#8000ff",
     icons: [{ src: "/icon-180.png", sizes: "180x180", type: "image/png", purpose: "any" }],
   };
 }

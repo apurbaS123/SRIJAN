@@ -231,7 +231,7 @@ export default function LocationPickerModal({ onConfirm, onClose, center }: Prop
           zIndex: 1001,
           display: "flex",
           flexDirection: "column",
-          background: "#fff",
+          background: "var(--surface)",
           animation: "slideUp 0.22s ease",
         }}
       >
@@ -244,7 +244,7 @@ export default function LocationPickerModal({ onConfirm, onClose, center }: Prop
             padding: "14px 16px",
             borderBottom: "1px solid var(--line)",
             flexShrink: 0,
-            background: "#fff",
+            background: "var(--surface)",
             zIndex: 2,
           }}
         >
@@ -335,7 +335,7 @@ export default function LocationPickerModal({ onConfirm, onClose, center }: Prop
         <div
           style={{
             flexShrink: 0,
-            background: "#fff",
+            background: "var(--surface)",
             borderTop: "1px solid var(--line)",
             padding: "16px 16px calc(16px + env(safe-area-inset-bottom))",
             display: "flex",
@@ -348,7 +348,7 @@ export default function LocationPickerModal({ onConfirm, onClose, center }: Prop
           <div
             style={{
               background: "var(--violet-soft)",
-              border: "1px solid #dcd6ff",
+              border: "1px solid var(--line)",
               borderRadius: 14,
               padding: "12px 14px",
               display: "flex",

@@ -84,7 +84,7 @@ export default function CreatorProfile() {
                   Enquire
                 </Link>
               ) : (
-                <button className="btn btn-accent btn-sm" onClick={() => setOfferOpen(true)}>
+                <button className="btn btn-accent btn-sm section-lime" onClick={() => setOfferOpen(true)}>
                   Send job offer
                 </button>
               )}

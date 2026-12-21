@@ -119,7 +119,6 @@ interface GlowUniforms {
 
 function glassMaterial(glow?: GlowUniforms) {
   const m = new THREE.MeshPhysicalMaterial({
-    color: 0x18121f,
     roughness: 0.36,
     metalness: 0,
     clearcoat: 0.7,
@@ -215,7 +214,6 @@ export class GlassScene {
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    this.renderer.setClearColor(0x06030b, 1);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -225,10 +223,10 @@ export class GlassScene {
     this.scene.environmentIntensity = 0.42;
     pmrem.dispose();
 
-    // Soft white-lavender key from the top-left, faint violet rim from the bottom-right.
-    const key = new THREE.DirectionalLight(0xe8e2ff, 1.15);
+    // Neutral key from the top-left and rim from the bottom-right.
+    const key = new THREE.DirectionalLight(0xffffff, 1.15);
     key.position.set(-0.7, 0.9, 1);
-    const rim = new THREE.DirectionalLight(0x9f1eff, 0.35);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
     rim.position.set(0.8, -0.6, 0.6);
     this.scene.add(key, rim, this.slab);
 
@@ -250,6 +248,7 @@ export class GlassScene {
 
   setLayout(L: Layout, hover: string | null) {
     const resized = !this.L || this.L.W !== L.W || this.L.H !== L.H;
+    const recolor = resized || this.L?.palette !== L.palette;
     this.L = L;
     this.hoverItem = hover;
     if (resized) {
@@ -261,6 +260,12 @@ export class GlassScene {
       this.camera.updateProjectionMatrix();
       this.glow.uGlowR.value = 300 * L.S;
       this.buildPieces();
+    }
+    if (recolor) {
+      this.renderer.setClearColor(L.palette.bg);
+      // Lift the lit glass in light mode. The printed colours bypass tone mapping.
+      this.renderer.toneMappingExposure = L.palette.exposure;
+      for (const piece of this.pieces) piece.mat.color.set(L.palette.glass);
     }
     this.redraw();
   }
@@ -321,6 +326,11 @@ export class GlassScene {
     const L = this.L;
     const want = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
     const scale = Math.min(want, 4096 / L.bw, 4096 / L.bh);
+    // WebGL allocates texture storage at a fixed size. Release it before
+    // redrawing the artwork at a new size, e.g. after a phone rotates.
+    if (this.pageCanvas.width !== Math.round(L.bw * scale) || this.pageCanvas.height !== Math.round(L.bh * scale)) {
+      this.texture.dispose();
+    }
     drawPage(this.pageCanvas, L, this.hoverItem, scale);
     this.texture.needsUpdate = true;
   }

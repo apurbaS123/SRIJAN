@@ -53,7 +53,7 @@ export async function openCheckout(c: CheckoutDetails) {
       name: "Srijan",
       description: c.description,
       prefill: c.prefill,
-      theme: { color: "#7c3aed" },
+      theme: { color: "#8000ff" },
       timeout: CHECKOUT_TIMEOUT_S,
       handler: (reply: CheckoutSuccess) => resolve(reply),
       modal: { ondismiss: () => resolve(null) },

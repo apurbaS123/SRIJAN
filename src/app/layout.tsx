@@ -7,7 +7,8 @@ import { DemoNotifications } from "@/components/DemoNotifications";
 import { ReviewGate } from "@/components/ReviewGate";
 import { HelpButton } from "@/components/HelpButton";
 import { siteUrl } from "@/lib/server/env";
-import { ThemeToggle, THEME_SCRIPT } from "@/components/ThemeToggle";
+import { THEME_SCRIPT } from "@/lib/theme";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { body, display } from "@/lib/fonts";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
@@ -30,13 +31,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TAGLINE, description: DESCRIPTION },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#7c3aed" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#8000ff" };
 
-/** Dark is the site's default, so <html> ships with it; the head script below swaps in light for
- *  someone who has chosen it, before first paint. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
         {/* Applies the saved theme before first paint, so there's no flash of the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

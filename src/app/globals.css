@@ -1,39 +1,25 @@
-/* ============================================================
-   SRIJAN — Psychedelic Purple × White Theme
-   ============================================================ */
-
+/* Srijan: neutral surfaces with equal acid lime and electric purple accents. */
 :root {
-  /* ── Core palette ── */
-  --bg:            #ffffff;
-  --surface:       #ffffff;
-  --surface-2:     #faf8ff;
-  --ink:           #1a002e;          /* deep space purple, almost black */
-  --ink-2:         #3d1a5c;
-  --muted:         #7b5ea7;
-  --line:          #e8deff;
+  --titanium: #f6f6f4;
+  --charcoal: #28292d;
+  --lime: #c1ff00;
+  --purple: #8000ff;
+  --on-lime: #191a1d;
+  --on-purple: #ffffff;
 
-  /* ── Psychedelic purple system ── */
-  --violet:        #7c3aed;          /* electric violet */
-  --violet-bright: #9f1eff;          /* neon purple */
-  --violet-hot:    #c026d3;          /* hot magenta-purple */
-  --violet-ink:    #3b0764;
-  --violet-soft:   #f5f0ff;
-  --violet-glow:   rgba(124, 58, 237, 0.18);
+  --bg: var(--titanium);
+  --surface: #ffffff;
+  --surface-2: #efefed;
+  --ink: #191a1d;
+  --ink-2: #393a40;
+  --muted: #5c5e65;
+  --line: #d7d8da;
+  --link: var(--purple);
+  --link-hover: #6100c2;
+  --lime-text: #466000;
+  --hero-exposure: 2.2;
 
-  /* ── Gradient tokens ── */
-  --grad-primary:  linear-gradient(135deg, #7c3aed 0%, #c026d3 60%, #f0abfc 100%);
-  --grad-accent:   linear-gradient(135deg, #9f1eff 0%, #e879f9 100%);
-  --grad-shimmer:  linear-gradient(135deg, #7c3aed, #c026d3, #818cf8, #7c3aed);
-  --grad-heading:  var(--grad-primary);
-
-  /* ── Links ── */
-  --link:          var(--violet);
-  --link-hover:    var(--violet-hot);
-
-  /* ── Semantic colours (kept for status UI) ── */
-  --orange:        #d946ef;          /* remapped → hot pink-purple */
-  --orange-ink:    #701a75;
-  --orange-soft:   #fdf4ff;
+  /* Status colours */
   --green:         #059669;
   --green-ink:     #064e3b;
   --green-soft:    #d1fae5;
@@ -48,50 +34,24 @@
      the typefaces can be changed in one place. */
   --display:       var(--font-display), "Bricolage Grotesque", system-ui, sans-serif;
   --body:          var(--font-body), "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --shadow-card:   0 2px 16px rgba(124, 58, 237, 0.10);
-  --shadow-glow:   0 0 0 4px rgba(159, 30, 255, 0.18);
-
-  /* Surfaces that sit over the page image rather than on a card. */
-  --header-bg:     rgba(255, 255, 255, 0.85);
-  --backdrop-dim:  0.4;
-
+  --shadow-card: 0 2px 16px rgb(0 0 0 / 6%);
+  --backdrop-dim: 0.4;
   color-scheme: light;
 }
 
-/* ============================================================
-   Dark theme — the site's default. <html> ships with
-   data-theme="dark"; the :root values above apply only once the
-   toggle in the header has set data-theme="light", which the inline
-   script in the document head restores before first paint.
-   ============================================================ */
 [data-theme="dark"] {
-  --bg:            #0d0018;
-  --surface:       #17062a;
-  --surface-2:     #1e0b36;
-  --ink:           #f5f0ff;
-  --ink-2:         #e4dcff;
-  --muted:         #b4a3d4;
-  --line:          #2e1a4d;
+  --bg: var(--charcoal);
+  --surface: #323337;
+  --surface-2: #3b3c41;
+  --ink: var(--titanium);
+  --ink-2: #e2e2e5;
+  --muted: #bfc0c7;
+  --line: #505157;
+  --link: #cdacff;
+  --link-hover: #e1caff;
+  --lime-text: var(--lime);
+  --hero-exposure: 1;
 
-  /* The violets lift a step, so they still read against a dark ground. */
-  --violet:        #a78bfa;
-  --violet-bright: #c084fc;
-  --violet-hot:    #e879f9;
-  --violet-ink:    #e9d5ff;
-  --violet-soft:   #241040;
-  --violet-glow:   rgba(167, 139, 250, 0.26);
-
-  --link:          #c4b5fd;
-  --link-hover:    #f0abfc;
-
-  /* The brand gradient opens too dark to read as heading text on a dark ground,
-     so headings use the lighter end of it. Buttons and chips keep the full one. */
-  --grad-heading:  linear-gradient(135deg, #e9d5ff 0%, #f0abfc 55%, #c4b5fd 100%);
-
-  /* Status colours invert: the tint becomes the ground, the ink becomes the text. */
-  --orange:        #e879f9;
-  --orange-ink:    #f5d0fe;
-  --orange-soft:   #2c1030;
   --green:         #34d399;
   --green-ink:     #a7f3d0;
   --green-soft:    #0b2e22;
@@ -100,17 +60,36 @@
   --amber-ink:     #fde68a;
   --amber-soft:    #2b2007;
 
-  --shadow-card:   0 2px 18px rgba(0, 0, 0, 0.55);
-  --shadow-glow:   0 0 0 4px rgba(167, 139, 250, 0.26);
-  --header-bg:     rgba(20, 5, 38, 0.82);
-  --backdrop-dim:  0.26;
-
+  --shadow-card: 0 2px 18px rgb(0 0 0 / 18%);
+  --backdrop-dim: 0.26;
   color-scheme: dark;
 }
 
-/* ============================================================
-   Reset & Base
-   ============================================================ */
+/* Resolve derived colours in the section that owns the action. */
+:root, .section-lime, .section-purple {
+  --action: var(--purple);
+  --on-action: var(--on-purple);
+  --violet: var(--link);
+  --violet-hot: var(--link-hover);
+  --violet-ink: var(--link);
+  --violet-soft: color-mix(in srgb, var(--action) 8%, var(--surface));
+  --violet-glow: color-mix(in srgb, var(--action) 24%, transparent);
+  --shadow-glow: 0 0 0 4px var(--violet-glow);
+  --orange: var(--violet);
+  --orange-ink: var(--violet-ink);
+  --orange-soft: var(--violet-soft);
+}
+.section-lime, :is(.nav a, .btn, .gh-intro-links a):is([href="/join"], [href^="/book?"], [href="/book"]) {
+  --action: var(--lime);
+  --on-action: var(--on-lime);
+}
+.section-lime {
+  --violet: var(--lime-text);
+  --violet-hot: var(--lime-text);
+  --violet-ink: var(--lime-text);
+}
+
+/* Reset & base */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; overflow-x: clip; }
 body {
@@ -124,17 +103,6 @@ body {
   position: relative;
 }
 
-/* Semi-transparent overlay so content stays readable */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: rgba(229, 203, 203, 0.05);
-  pointer-events: none;
-}
-
-/* Ensure all body children sit above the overlay */
 body > * {
   position: relative;
   z-index: 1;
@@ -158,10 +126,7 @@ h1, h2, h3 {
   font-family: var(--display);
   letter-spacing: -0.02em;
   margin: 0;
-  background: var(--grad-heading);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--ink);
 }
 h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
 h2 { font-size: 22px; line-height: 1.2; }
@@ -188,20 +153,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex-direction: column;
   gap: 20px;
 
-  /* Text that sits directly on the dark image */
-  --ink:           #f5f0ff;
-  --ink-2:         #e4dcff;
-  --muted:         #c8c0e4;
-  --line:          rgba(232, 222, 255, 0.24);
-  --link:          #c4b5fd;
-  --link-hover:    #f0abfc;
-  --grad-heading:  linear-gradient(135deg, #e9d5ff 0%, #f0abfc 100%);
-  color: var(--ink);
-
-  background: #16002c;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  background: var(--bg);
 }
 .narrow.page { max-width: 1728px; }
 
@@ -212,33 +164,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page > * { width: 100%; max-width: 1088px; margin-inline: auto; }
 .narrow.page > * { max-width: 608px; }
 
-/* Light surfaces inside a page keep the dark-on-light palette. Zero specificity
-   so each surface's own colour (.card-dark, .btn-primary, .error…) still wins. */
-:where(.page) :where(.card, .btn, .chip, .input, .select, .textarea, .option, .check, .service-tile, .kanban-col, .error, .success, .time-wheel, .menu-section, .map-sheet) {
-  --ink:           #1a002e;
-  --ink-2:         #3d1a5c;
-  --muted:         #7b5ea7;
-  --line:          #e8deff;
-  --link:          var(--violet);
-  --link-hover:    var(--violet-hot);
-  --grad-heading:  var(--grad-primary);
-  color: var(--ink);
+/* Keep the section colour behind the title so both accents have legible text. */
+:is(.section-lime, .section-purple) h1 {
+  width: fit-content;
+  padding: 0.2em 0.4em;
+  border-radius: 0.36em;
+  color: var(--on-action);
+  background: var(--action);
 }
+:is(.section-lime, .section-purple) > h1 { margin-inline-start: max(0px, (100% - 608px) / 2); }
+:is(.section-lime, .section-purple) h2 { border-left: 5px solid var(--action); padding-left: 10px; }
 
-/* In dark mode those same surfaces stay dark — the panel is dark in both themes,
-   but a white card on it would be a hole. Beats the zero-specificity rule above. */
-[data-theme="dark"] :where(.page) :where(.card, .btn, .chip, .input, .select, .textarea, .option, .check, .service-tile, .kanban-col, .error, .success, .time-wheel, .menu-section, .map-sheet) {
-  --ink:           #f5f0ff;
-  --ink-2:         #e4dcff;
-  --muted:         #b4a3d4;
-  --line:          #35215c;
-  --link:          #c4b5fd;
-  --link-hover:    #f0abfc;
-  --grad-heading:  linear-gradient(135deg, #e9d5ff 0%, #f0abfc 100%);
-  color: var(--ink);
-}
-
-/* Remove the panel on the hero (home) page */
+/* The login form has its own backdrop. */
 .page-no-glass {
   background: transparent;
   backdrop-filter: none;
@@ -263,10 +200,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--header-bg);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(16px) saturate(180%);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 1px 0 0 var(--line), 0 4px 24px rgba(124, 58, 237, 0.06);
+  box-shadow: 0 1px 0 0 var(--line), 0 4px 24px rgb(0 0 0 / 4%);
 }
 .header-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
 .nav-group { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
@@ -280,31 +217,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: var(--grad-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--ink);
 }
-.logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--grad-accent); display: inline-block; margin-top: 10px; }
+.logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); display: inline-block; margin-top: 10px; }
 .logo small {
   font-family: var(--body);
   font-size: 12px;
   font-weight: 700;
   margin-left: 6px;
   letter-spacing: 0;
-  background: var(--grad-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--link);
 }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
 .nav a { padding: 8px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; transition: all 0.15s; }
-.nav a:hover { background: var(--violet-soft); color: var(--violet); }
-.nav a.active {
-  background: var(--grad-primary);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+.nav a:is([href="/book"], [href="/join"], [href="/creators"], [href="/brands"]),
+.gh-intro-links a:not(:last-child) {
+  background: var(--action);
+  color: var(--on-action);
 }
+.nav a:hover, .nav a.active { background: var(--action); color: var(--on-action); }
+.nav a:hover { filter: brightness(0.93); }
+.nav a.active { outline: 2px solid var(--ink); outline-offset: -2px; }
 .who { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* The toggle used to sit flush against the account button; at 44px square, touching, the two were
    easy to confuse for one another. */
@@ -343,6 +276,7 @@ a.gh-item::after {
   height: var(--gh-hit, 44px);
   transform: translateY(-50%);
 }
+a.gh-pill::after { left: 0; right: 0; }
 /* The square mark is 19px across. It and the wordmark beside it both go to the home page, so
    letting their hit areas meet costs nothing. */
 a.gh-mark::after {
@@ -434,10 +368,10 @@ a.gh-mark::after {
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s;
 }
-.card:hover { box-shadow: 0 4px 28px rgba(124, 58, 237, 0.14); }
+.card:hover { box-shadow: 0 4px 28px rgb(0 0 0 / 10%); }
 .card-tight { padding: 14px; }
 .card-dark {
-  background: var(--grad-primary);
+  background: var(--purple);
   color: #fff;
   border-color: transparent;
   -webkit-text-fill-color: #fff;
@@ -450,8 +384,8 @@ a.gh-mark::after {
   -webkit-background-clip: unset;
   -webkit-text-fill-color: #fff;
 }
-.card-violet { background: var(--violet-soft); border-color: #d8b4fe; }
-.card-orange { background: var(--orange-soft); border-color: #f5d0fe; }
+.card-violet { background: var(--violet-soft); border-color: var(--violet-glow); }
+.card-orange { background: var(--orange-soft); border-color: var(--violet-glow); }
 .card-green { background: var(--green-soft); border-color: #6ee7b7; }
 .card-amber { background: var(--amber-soft); border-color: #fcd34d; }
 .card-selected { border: 2px solid var(--violet); box-shadow: var(--shadow-glow); }
@@ -484,20 +418,21 @@ a.gh-mark::after {
   white-space: nowrap;
   transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.btn:hover { background: var(--violet-soft); border-color: #c4b5fd; color: var(--violet); }
+.btn:hover { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.btn-primary {
-  background: var(--grad-primary);
+.btn-primary, .btn-accent, .btn-violet {
+  background: var(--action);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-action);
 }
-.btn-primary:hover { filter: brightness(1.1) saturate(1.2); color: #fff; background: var(--grad-primary); }
-
-.btn-accent {
-  background: var(--grad-accent);
+:is(.btn-primary, .btn-accent, .btn-violet):hover {
+  background: var(--action);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-action);
+  filter: brightness(0.93);
+}
+.btn-accent {
   font-weight: 800;
   position: relative;
   overflow: hidden;
@@ -511,14 +446,6 @@ a.gh-mark::after {
   transition: transform 0.5s;
 }
 .btn-accent:hover::before { transform: translateX(100%); }
-.btn-accent:hover { background: var(--grad-accent); filter: brightness(1.08) saturate(1.15); color: #fff; }
-
-.btn-violet {
-  background: var(--grad-primary);
-  border-color: transparent;
-  color: #fff;
-}
-.btn-violet:hover { background: var(--grad-primary); filter: brightness(1.1); color: #fff; }
 
 .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
 .btn-green:hover { background: var(--green-ink); color: #fff; }
@@ -549,29 +476,23 @@ a.gh-mark::after {
   text-decoration: none;
   transition: all 0.15s;
 }
-.chip:hover { border-color: #c4b5fd; color: var(--violet); background: var(--violet-soft); }
-.chip.on {
-  background: var(--grad-primary);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 2px 12px rgba(124, 58, 237, 0.35);
-}
-.chip.on-violet {
-  background: var(--grad-accent);
-  color: #fff;
+.chip:hover { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
+.chip.on, .chip.on-violet {
+  background: var(--action);
+  color: var(--on-action);
   border-color: transparent;
 }
 /* Star rating: input (tappable) and read-only row */
 .star-input { display: inline-flex; gap: 2px; }
 .star-input button {
   width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  font-size: 32px; line-height: 1; color: #ddd3f5; border-radius: 10px; transition: color 0.12s, transform 0.12s;
+  font-size: 32px; line-height: 1; color: var(--line); border-radius: 10px; transition: color 0.12s, transform 0.12s;
 }
 .star-input button.on { color: var(--violet-hot); }
 .star-input button:hover:not(:disabled) { transform: scale(1.12); }
 .star-input button:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
 .star-input button:disabled { cursor: default; }
-.star-row { display: inline-flex; gap: 1px; font-size: 18px; line-height: 1; color: #ddd3f5; }
+.star-row { display: inline-flex; gap: 1px; font-size: 18px; line-height: 1; color: var(--line); }
 .star-row .on { color: var(--violet-hot); }
 
 .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--violet-soft); color: var(--violet-ink); white-space: nowrap; }
@@ -588,8 +509,8 @@ a.gh-mark::after {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--grad-primary);
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
 }
 
 /* ============================================================
@@ -616,7 +537,7 @@ a.gh-mark::after {
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: var(--violet);
-  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14), 0 0 12px rgba(159, 30, 255, 0.08);
+  box-shadow: var(--shadow-glow);
 }
 .input.invalid, .input.invalid:focus { border-color: var(--red); background: var(--red-soft); }
 .field-reminder { color: var(--red); font-size: 13px; font-weight: 600; }
@@ -642,7 +563,7 @@ a.gh-mark::after {
   cursor: pointer;
   transition: all 0.15s;
 }
-.option:hover { border-color: #c4b5fd; background: var(--violet-soft); }
+.option:hover { border-color: var(--violet); background: var(--violet-soft); }
 .option.on {
   border: 2px solid var(--violet);
   padding: 13px 15px;
@@ -751,7 +672,7 @@ a.gh-mark::after {
   font-size: 14px;
   cursor: pointer;
 }
-.check input { width: 20px; height: 20px; accent-color: var(--violet); margin: 0; }
+.check input { width: 20px; height: 20px; accent-color: var(--action); margin: 0; }
 .otp-input { width: 160px; letter-spacing: 0.5em; text-align: center; font-size: 24px; font-weight: 800; }
 
 /* ============================================================
@@ -766,7 +687,7 @@ a.gh-mark::after {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  background: var(--grad-primary);
+  background: var(--purple);
   color: #fff;
 }
 .avatar-lg { width: 72px; height: 72px; font-size: 24px; }
@@ -779,14 +700,14 @@ a.gh-mark::after {
 .timeline li::before { content: ""; position: absolute; left: 9px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
 .timeline li:last-child::before { display: none; }
 .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--green); border: 5px solid var(--green-soft); }
-.dot.now { background: var(--violet-hot); border-color: #fae8ff; }
+.dot.now { background: var(--violet-hot); border-color: var(--violet-soft); }
 
 /* ============================================================
    Steps
    ============================================================ */
 .steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .steps span { height: 6px; border-radius: 3px; background: var(--line); }
-.steps span.done { background: var(--grad-primary); }
+.steps span.done { background: var(--purple); }
 .steps span.now { background: var(--violet-hot); }
 
 /* ============================================================
@@ -796,7 +717,7 @@ a.gh-mark::after {
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tr.alert td { background: #fdf4ff; }
+tr.alert td { background: var(--orange-soft); }
 
 /* ============================================================
    Kanban
@@ -856,7 +777,7 @@ tr.alert td { background: #fdf4ff; }
   max-width: 220px;
   width: 100%;
   border-radius: 16px;
-  background: var(--grad-primary);
+  background: var(--purple);
   color: #fff;
   display: flex;
   align-items: center;
@@ -869,7 +790,7 @@ tr.alert td { background: #fdf4ff; }
 /* ============================================================
    Selection colour
    ============================================================ */
-::selection { background: rgba(124, 58, 237, 0.22); color: var(--violet-ink); }
+::selection { background: var(--action); color: var(--on-action); }
 
 /* ============================================================
    Glass hero (home) — smoked-glass shards, see GlassHero.tsx
@@ -880,13 +801,16 @@ tr.alert td { background: #fdf4ff; }
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  background: #06030b;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   isolation: isolate;
   touch-action: pan-y;
 }
 .gh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gh-static .gh-canvas { display: none; }
+@media (max-width: 639px) {
+  .glass-hero { min-height: 600px; }
+}
 
 /* Transparent, selectable copy of the printed text, mapped onto the slab */
 .gh-layer { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
@@ -905,10 +829,10 @@ tr.alert td { background: #fdf4ff; }
   cursor: text;
 }
 a.gh-item, button.gh-item { cursor: pointer; }
-.gh-pill { text-align: center; transition: background 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
-.gh-item:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 4px; border-radius: 8px; }
-.gh-live .gh-layer ::selection { background: rgba(159, 30, 255, 0.45); color: transparent; -webkit-text-fill-color: transparent; }
-.gh-static .gh-layer ::selection { background: rgba(159, 30, 255, 0.45); color: #fff; }
+.gh-pill { text-align: center; transition: filter 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+.gh-item:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 8px; }
+.gh-live .gh-layer ::selection { background: var(--violet-glow); color: transparent; -webkit-text-fill-color: transparent; }
+.gh-static .gh-layer ::selection { background: var(--violet-glow); color: var(--ink); }
 
 /* Space held for a browser-only form, so its arrival doesn't shove the page down. */
 .form-skeleton { display: flex; flex-direction: column; gap: 16px; }
@@ -939,12 +863,11 @@ a.gh-item, button.gh-item { cursor: pointer; }
   gap: 16px;
 }
 .gh-intro-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.gh-intro-brand { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #f5f0ff; }
+.gh-intro-brand { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
 .gh-intro-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); flex-wrap: wrap; }
-.gh-intro-links a { font-size: 15px; font-weight: 600; color: rgba(245, 240, 255, 0.82); }
-.gh-intro-links a:hover, .gh-intro-brand:hover { color: #fff; }
+.gh-intro-links a { font-size: 15px; font-weight: 600; color: var(--ink-2); padding: 6px 10px; border-radius: 10px; text-decoration: none; }
 .gh-intro-copy { margin-top: auto; margin-bottom: auto; max-width: 48rem; }
-.gh-intro-eyebrow { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: rgba(245, 240, 255, 0.72); }
+.gh-intro-eyebrow { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: var(--muted); }
 .gh-intro-h1 {
   margin: 0 0 18px;
   font-family: var(--display);
@@ -952,15 +875,10 @@ a.gh-item, button.gh-item { cursor: pointer; }
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.035em;
-  background: linear-gradient(180deg, #f5f0ff, #cfc2ea);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
 }
-.gh-intro-sub { margin: 0 0 4px; font-size: clamp(14px, 1.3vw, 17px); line-height: 1.55; color: rgba(245, 240, 255, 0.82); max-width: 42rem; }
+.gh-intro-sub { margin: 0 0 4px; font-size: clamp(14px, 1.3vw, 17px); line-height: 1.55; color: var(--ink-2); max-width: 42rem; }
 .gh-intro-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 0; }
-.gh-intro-foot { margin: 0; font-size: 11px; color: rgba(245, 240, 255, 0.6); }
+.gh-intro-foot { margin: 0; font-size: 11px; color: var(--muted); }
 
 /* Static fallback (reduced motion / no WebGL) */
 .gh-static-block { position: absolute; z-index: 1; transition: opacity 0.25s ease; }
@@ -969,16 +887,17 @@ a.gh-item, button.gh-item { cursor: pointer; }
   left: 0;
   right: 0;
   border-radius: 16px;
-  background: linear-gradient(160deg, rgba(42, 30, 58, 0.94), rgba(16, 10, 24, 0.97));
-  border: 1px solid rgba(196, 181, 253, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px var(--violet-glow);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 .gh-static .gh-layer { transition: opacity 0.25s ease; }
 /* Brand logos under the hero: same background, margins, slab and type as the hero */
 .brand-section {
   position: relative;
-  background: #06030b;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   padding: 0 max(16px, 5.5vw) max(40px, 8.5vh);
 }
 /* Under a page's panel (For brands), it needs room above it. */
@@ -987,32 +906,24 @@ a.gh-item, button.gh-item { cursor: pointer; }
   border-radius: 16px;
   padding: clamp(28px, 4.4vw, 64px) 0;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(30, 28, 36, 0.94), rgba(13, 12, 17, 0.97));
-  border: 1px solid rgba(196, 181, 253, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 30px 80px rgba(0, 0, 0, 0.5);
+  background: var(--purple);
+  color: var(--on-purple);
+  box-shadow: var(--shadow-card);
 }
 .brand-head { padding: 0 clamp(24px, 4.4vw, 76px); margin-bottom: clamp(24px, 3vw, 44px); }
 .brand-eyebrow {
   margin: 0 0 14px;
   font: 600 11px var(--body);
   letter-spacing: 0.2em;
-  color: rgba(245, 240, 255, 0.4);
+  color: inherit;
 }
-/* Solid rather than the gradient it used to clip to the glyphs: Shuffle splits this heading into
-   one span per letter and transforms each, and a transformed descendant drops out of an
-   ancestor's background-clip, which left the letters unpainted mid-flight. */
 .brand-title {
   margin: 0;
   font: 800 clamp(30px, 4.6vw, 80px) / 1.05 var(--display);
   letter-spacing: -0.035em;
   width: fit-content;
 
-  /* The site-wide h1-h3 rule clips a gradient to the glyphs and sets the fill transparent.
-     Both have to be undone here, not just the colour: -webkit-text-fill-color beats color,
-     so leaving it would paint nothing at all. */
-  background: none;
-  color: #f5d0fe;
-  -webkit-text-fill-color: #f5d0fe;
+  color: inherit;
 }
 .brand-rows { display: flex; flex-direction: column; gap: 14px; }
 .brand-row {
@@ -1049,10 +960,11 @@ a.gh-item, button.gh-item { cursor: pointer; }
   .brand-row { -webkit-mask-image: none; mask-image: none; cursor: auto; user-select: auto; touch-action: auto; }
 }
 
-/* Site footer: black and white, with the brand's gradient kept to the logo mark */
+/* Site footer */
 .site-footer {
-  background: #09090b;
-  color: rgba(255, 255, 255, 0.5);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font: 400 14px / 1.5 var(--body);
   overflow: hidden;
 }
@@ -1068,10 +980,10 @@ a.gh-item, button.gh-item { cursor: pointer; }
   gap: 10px;
   font: 800 28px / 1 var(--display);
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--ink);
   text-decoration: none;
 }
-.ft-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--grad-primary); }
+.ft-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--purple); }
 .ft-brand p { margin: 14px 0 0; max-width: 300px; }
 .ft-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .site-footer h2 {
@@ -1079,11 +991,11 @@ a.gh-item, button.gh-item { cursor: pointer; }
   font: 500 15px / 1.4 var(--body);
   letter-spacing: 0;
   background: none;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 .ft-columns a { display: block; padding: 4px 0; color: inherit; text-decoration: none; transition: color 0.15s; }
-.ft-columns a:hover { color: #fff; }
+.ft-columns a:hover { color: var(--ink); }
 .ft-stage { position: relative; height: 31vw; margin-top: clamp(16px, 2vw, 32px); }
 .ft-wordmark {
   position: absolute;
@@ -1092,7 +1004,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   transform: translateX(-50%);
   font: 800 21vw / 1 var(--display);
   letter-spacing: -0.04em;
-  color: rgba(255, 255, 255, 0.075);
+  color: color-mix(in srgb, var(--ink) 8%, transparent);
   user-select: none;
   pointer-events: none;
 }
@@ -1130,10 +1042,10 @@ a.gh-item, button.gh-item { cursor: pointer; }
   max-width: 56px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--grad-primary);
+  background: var(--purple);
   color: #fff;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 8px 24px rgba(128, 0, 255, 0.4);
   transition: max-width 0.25s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 .help-fab:hover,
@@ -1141,7 +1053,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   max-width: 200px;
   color: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(124, 58, 237, 0.55);
+  box-shadow: 0 12px 32px rgba(128, 0, 255, 0.55);
 }
 .help-fab:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .help-fab-icon {
@@ -1178,15 +1090,15 @@ a.gh-item, button.gh-item { cursor: pointer; }
   gap: 9px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: var(--grad-primary);
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   white-space: nowrap;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 6px 18px var(--violet-glow);
   transform: rotate(-1.5deg);
 }
 .sticker::before {
@@ -1194,7 +1106,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fff;
+  background: currentColor;
   box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
   animation: sticker-pulse 2.2s ease-out infinite;
 }
@@ -1230,36 +1142,11 @@ a.gh-item, button.gh-item { cursor: pointer; }
   min-height: 520px;
   overflow: hidden;
   border-radius: 24px;
-  background: #fdfbf6;
-  box-shadow: 0 24px 70px rgba(10, 0, 24, 0.45), 0 2px 0 rgba(255, 255, 255, 0.25) inset;
-
-  /* Dark-on-light inside the card, whatever page it sits on. */
-  --ink: #1a002e;
-  --ink-2: #3d1a5c;
-  --muted: #7b5ea7;
-  --line: #e8deff;
-  --link: var(--violet);
-  --link-hover: var(--violet-hot);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--ink);
 }
 
-/* The form half goes dark too, so the card isn't a slab of cream at night. */
-[data-theme="dark"] .auth-card {
-  background: #140425;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  --ink:   #f5f0ff;
-  --ink-2: #e4dcff;
-  --muted: #b4a3d4;
-  --line:  #35215c;
-  --link:  #c4b5fd;
-  --link-hover: #f0abfc;
-  color: var(--ink);
-}
-[data-theme="dark"] .auth-field input { border-bottom-color: #3a2463; color: var(--ink); }
-[data-theme="dark"] .auth-field label { color: #9b8ab8; }
-[data-theme="dark"] .auth-title { -webkit-text-fill-color: var(--ink); color: var(--ink); }
-
-/* ── The blade: a skewed wedge of colour that slides side to side ── */
 .auth-blade,
 .auth-seam {
   position: absolute;
@@ -1274,15 +1161,12 @@ a.gh-item, button.gh-item { cursor: pointer; }
 
 /* A lit hairline along the cut — the seam sits a touch proud of the blade. */
 .auth-seam {
-  background: linear-gradient(135deg, #f0abfc, #c026d3 55%, #818cf8);
+  background: var(--lime);
   margin: -2px;
 }
 
 .auth-blade {
-  background:
-    radial-gradient(120% 90% at 85% 10%, rgba(192, 38, 211, 0.55), transparent 60%),
-    radial-gradient(100% 80% at 20% 95%, rgba(129, 140, 248, 0.35), transparent 65%),
-    linear-gradient(160deg, #3b0764 0%, #2a0550 45%, #16002c 100%);
+  background: var(--purple);
 }
 
 /* ── Blade copy. It lives in the half the blade currently covers. ── */
@@ -1293,7 +1177,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   transform: translateY(-50%);
   left: 58%;
   transition: left 0.85s var(--sweep);
-  color: #f5f0ff;
+  color: var(--on-purple);
 }
 .auth-card[data-mode="up"] .auth-blade__body { left: 6%; width: 32%; }
 
@@ -1303,7 +1187,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   font-weight: 700;
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: #f0abfc;
+  color: var(--lime);
 }
 .auth-welcome {
   margin: 18px 0 14px;
@@ -1319,13 +1203,13 @@ a.gh-item, button.gh-item { cursor: pointer; }
 .auth-welcome em {
   display: block;
   font-style: italic;
-  color: #f0abfc;
-  -webkit-text-fill-color: #f0abfc;
+  color: var(--lime);
+  -webkit-text-fill-color: var(--lime);
 }
 .auth-blade__body p {
   font-size: 14px;
   line-height: 1.6;
-  color: rgba(245, 240, 255, 0.78);
+  color: var(--on-purple);
 }
 .auth-fade { animation: auth-fade 0.55s 0.2s backwards; }
 @keyframes auth-fade {
@@ -1361,7 +1245,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   height: 2px;
   margin-top: 10px;
   border-radius: 2px;
-  background: var(--grad-primary);
+  background: var(--purple);
 }
 .auth-note { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .auth-fields { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
@@ -1372,7 +1256,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   width: 100%;
   padding: 7px 30px 9px 0;
   border: 0;
-  border-bottom: 1.5px solid #ded3ef;
+  border-bottom: 1.5px solid var(--line);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
@@ -1387,7 +1271,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   left: 0;
   top: 22px;
   font-size: 15px;
-  color: #9d8ab8;
+  color: var(--muted);
   pointer-events: none;
   transition: all 0.18s ease;
 }
@@ -1406,7 +1290,7 @@ a.gh-item, button.gh-item { cursor: pointer; }
   top: 20px;
   width: 18px;
   height: 18px;
-  color: #b4a4cc;
+  color: var(--muted);
   pointer-events: none;
 }
 .auth-field button.auth-icon {
@@ -1448,12 +1332,12 @@ a.gh-item, button.gh-item { cursor: pointer; }
   margin-top: 22px;
   border: 0;
   border-radius: 999px;
-  background: var(--grad-primary);
+  background: var(--purple);
   color: #fff;
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 10px 26px var(--violet-glow);
   transition: filter 0.18s, transform 0.18s, box-shadow 0.18s;
 }
 .auth-submit:hover:not(:disabled) { filter: brightness(1.1) saturate(1.15); transform: translateY(-1px); }
@@ -1570,7 +1454,7 @@ p, li, td, th, dd, dt, .muted, .small, .tiny, .badge, .field label { overflow-wr
   z-index: 12;
   width: 44px;
   height: 44px;
-  background: var(--header-bg);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(14px) saturate(180%);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
@@ -1593,10 +1477,10 @@ p, li, td, th, dd, dt, .muted, .small, .tiny, .badge, .field label { overflow-wr
    theme tokens here so the row follows the light / dark switch.
    ============================================================ */
 .code-slots {
-  --cs-accent: var(--violet);
+  --cs-accent: var(--action);
   --cs-ink: var(--violet);
   --cs-slot: var(--violet-soft);
-  --cs-digit: #ffffff;
+  --cs-digit: var(--on-action);
   --cs-danger: var(--red);
   --cs-size: 44px;
   --cs-height: 52px;
@@ -1607,9 +1491,6 @@ p, li, td, th, dd, dt, .muted, .small, .tiny, .badge, .field label { overflow-wr
   position: relative;
   display: inline-block;
 }
-
-/* The fills lighten in the dark theme, so the digit on top has to darken. */
-[data-theme="dark"] .code-slots { --cs-digit: #1a002e; }
 
 .code-slots__row {
   position: relative;
@@ -1792,29 +1673,24 @@ p, li, td, th, dd, dt, .muted, .small, .tiny, .badge, .field label { overflow-wr
   pointer-events: none;
 }
 
-/* The sign-in backdrop: the slat field behind the auth card. The canvas is drawn
-   on transparent, so the field needs a ground of its own — with no page image
-   left behind it, light mode put violet slats straight onto white and glared.
-   Negative z-index keeps it under the card and the header, which are positioned
-   in the same stacking context. */
+/* Keep the animated slats subtle over either backdrop. */
 .auth-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
-  opacity: 1;
-  background: radial-gradient(130% 100% at 50% 0%, #2a0a4a 0%, #16002c 55%, #0d0018 100%);
+  background: var(--bg);
   /* The sea rolls in with the card rather than arriving before it. */
   animation: auth-backdrop-in 1.1s ease forwards;
 }
 
 @keyframes auth-backdrop-in {
   from { opacity: 0; }
-  to   { opacity: 1; }
+  to   { opacity: 0.16; }
 }
 
 /* The motion is decoration; the ground it rolls on is not, so that stays. */
 @media (prefers-reduced-motion: reduce) {
-  .auth-backdrop { animation: none; opacity: 1; }
+  .auth-backdrop { animation: none; opacity: 0.16; }
 }
 
 /* ============================================================

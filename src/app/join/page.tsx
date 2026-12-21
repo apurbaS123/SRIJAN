@@ -19,7 +19,7 @@ export default function JoinPage() {
   const from = prices.length ? Math.min(...prices) : null;
 
   return (
-    <div className="container page narrow">
+    <div className="container page section-lime narrow">
       <h1>Join Srijan as a creator</h1>
       <LaunchSticker />
       <p className="muted">

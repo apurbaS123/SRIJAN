@@ -31,8 +31,8 @@ export default function LoginPage() {
       <MicroSlats
         className="auth-backdrop"
         preset="tide"
-        color="#7c3aed"
-        glintColor="#f0abfc"
+        color="#8000ff"
+        glintColor="#c1ff00"
         backgroundColor="transparent"
         slatWidth={9}
         slatHeight={22}

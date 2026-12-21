@@ -46,7 +46,7 @@ export function HeroIntro({ navLinks, account }: { navLinks: { label: string; hr
           <Link href={COPY.cta.href} className="btn btn-accent">
             {COPY.cta.label}
           </Link>
-          <Link href={COPY.cta2.href} className="btn">
+          <Link href={COPY.cta2.href} className="btn btn-primary">
             {COPY.cta2.label}
           </Link>
         </p>

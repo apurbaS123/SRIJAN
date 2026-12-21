@@ -1,19 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { THEME_KEY } from "@/lib/theme";
 import { usePathname } from "next/navigation";
 
 export type Theme = "light" | "dark";
-
-export const THEME_KEY = "srijan-theme";
-
-/**
- * Runs before first paint, inlined in the document head. Dark is the site's default, so the
- * markup already ships with data-theme="dark" and this only has to apply a saved choice of
- * light. The operating system's preference is deliberately not consulted: the site is dark
- * for everyone until they say otherwise.
- * Kept as a string because it has to execute ahead of React.
- */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){}})()`;
 
 function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
@@ -45,15 +35,15 @@ function Moon() {
  * Switches the site between light and dark.
  *
  * `floating` is for the home page, whose hero draws its own nav instead of the site header —
- * there the button parks itself in the top-right corner rather than sitting in a row.
+ * there the button parks itself in the bottom-left corner rather than sitting in a row.
  */
 export function ThemeToggle({ floating = false }: { floating?: boolean }) {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
   // The server can't know a saved choice, so read it after mount from what the head script set.
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   }, []);
 
   // The floating one belongs to the home page only; everywhere else the header carries it.
@@ -65,8 +55,6 @@ export function ThemeToggle({ floating = false }: { floating?: boolean }) {
     setTheme(next);
   }
 
-  // Until the effect has read <html>, assume dark — the same thing the server rendered,
-  // so the first paint matches and the label is never announced wrongly.
   const dark = theme === "dark";
   const label = dark ? "Switch to light mode" : "Switch to dark mode";
 

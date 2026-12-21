@@ -37,7 +37,7 @@ export default async function CreatorsPage() {
   const base = siteUrl() || "https://srijanclub.in";
 
   return (
-    <div className="container page">
+    <div className="container page section-purple">
       <JsonLd data={breadcrumbSchema(base, [{ name: "Home", path: "/" }, { name: "Creators", path: "/creators" }])} />
       <div className="row between">
         <h1>Creators on Srijan</h1>
