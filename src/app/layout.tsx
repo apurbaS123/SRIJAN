@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { body, display } from "@/lib/fonts";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
+import { METADATA_LOGO_URL } from "@/lib/logo";
 
 const SITE = "Srijan";
 const TAGLINE = "Srijan — the creator economy of India";
@@ -26,6 +27,10 @@ export const metadata: Metadata = {
   title: { default: TAGLINE, template: `%s — ${SITE}` },
   description: DESCRIPTION,
   applicationName: SITE,
+  icons: {
+    icon: { url: METADATA_LOGO_URL, type: "image/jpeg", sizes: "1600x1600" },
+    apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" },
+  },
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE, title: TAGLINE, description: DESCRIPTION, url: "/", locale: "en_IN" },
   twitter: { card: "summary_large_image", title: TAGLINE, description: DESCRIPTION },

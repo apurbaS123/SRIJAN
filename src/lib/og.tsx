@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { LOGO_FILE, LOGO_RATIO } from "@/lib/logo";
+import { METADATA_LOGO_FILE, LOGO_RATIO } from "@/lib/logo";
 import { ImageResponse } from "next/og";
 
 /**
@@ -21,7 +21,7 @@ const INK = "#06030b";
 const VIOLET = "#9f1eff";
 
 export async function ogImage({ title, subtitle, tag }: { title: string; subtitle: string; tag?: string }) {
-  const logo = await readFile(join(process.cwd(), "public", LOGO_FILE), "base64");
+  const logo = await readFile(join(process.cwd(), "public", METADATA_LOGO_FILE), "base64");
   return new ImageResponse(
     (
       <div
