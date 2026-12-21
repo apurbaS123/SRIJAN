@@ -173,18 +173,20 @@ export function computeLayout(W: number, H: number, content: Content, palette: L
   const accountSize = px(15, 13);
   const accountW = measure(content.account.label, 700, accountSize, BODY);
   const linkSize = px(15, 13);
-  const linkPad = phone ? Math.max(4, Math.min(10, (bw - 266) / 6)) : px(16, 12);
+  const linkPad = phone ? 10 : px(16, 12);
   const linkWs = content.navLinks.map((l) => measure(l.label, 600, linkSize, BODY) + 2 * linkPad);
   const linkGap = (n: number) => linkWs.reduce((a, b) => a + b, 0) + n * (linkWs.length - 1);
   const inlineGap = px(16, 10);
   const inlineX = Math.max(brandEnd + px(64, 24), bw / 2 - linkGap(inlineGap) / 2);
   const inline = inlineX + linkGap(inlineGap) < bw - navPad - accountW - px(32, 16);
-  const navH = inline ? Math.max(bh * 0.108, 56) : Math.max(bh * 0.108, 56) + linkSize * 2.4;
-  const navCy = inline ? navH / 2 : navH * 0.34;
+  // Keep For brands and Join as creator together when the four pills need two rows.
+  const split = linkGap(inlineGap) > bw - 16;
+  const navH = split ? 142 : Math.max(bh * 0.108, 56) + (inline ? 0 : linkSize * 2.4);
+  const navCy = split ? 25 : inline ? navH / 2 : navH * 0.34;
   // 44px where there is room for it. On a second row the gap between the two rows is the limit:
   // bands that met would hand a tap to whichever link is painted last, not the one under the
   // finger. See `Item.hit`.
-  const navHit = inline ? 44 : Math.min(44, Math.floor(navH * (0.72 - 0.34)) - 2);
+  const navHit = inline || split ? 44 : Math.min(44, Math.floor(navH * (0.72 - 0.34)) - 2);
   const panelY = navH + 14;
   const pw = bw;
   const ph = bh - panelY;
@@ -219,19 +221,19 @@ export function computeLayout(W: number, H: number, content: Content, palette: L
     href: content.account.href, align: "right", hit: navHit,
   });
   {
-    // Second row: spread the links across the slab, centred.
-    const gap = inline ? inlineGap : Math.min(px(16, 10), (bw - 16 - linkGap(0)) / (linkWs.length - 1));
-    let x = inline ? inlineX : bw / 2 - linkGap(gap) / 2;
-    const cy = inline ? navCy : navH * 0.72;
+    const columnW = Math.min((bw - 24 - inlineGap) / 2, 160);
+    let x = inline ? inlineX : (bw - linkGap(inlineGap)) / 2;
     content.navLinks.forEach((l, i) => {
-      const booking = l.href === "/book";
+      const isLime = l.href === "/book" || l.href === "/join";
+      const cy = split ? navCy + (1 + Math.floor(i / 2)) * navHit : inline ? navCy : navH * 0.72;
+      if (split) x = bw / 2 + (i % 2 ? inlineGap / 2 : -columnW - inlineGap / 2);
       items.push({
         id: `nav-${i}`, kind: "pill", group: "nav", text: l.label, x, cy, size: linkSize, weight: 600, family: BODY,
-        w: linkWs[i], h: Math.min(navHit, px(38, 30)), align: "left",
-        tracking: 0, fill: booking ? lime : purple, labelColor: booking ? onLime : onPurple,
+        w: split ? columnW : linkWs[i], h: split ? 36 : Math.min(navHit, px(38, 30)), align: "left",
+        tracking: 0, fill: isLime ? lime : purple, labelColor: isLime ? onLime : onPurple,
         href: l.href, hit: navHit,
       });
-      x += linkWs[i] + gap;
+      x += linkWs[i] + inlineGap;
     });
   }
 

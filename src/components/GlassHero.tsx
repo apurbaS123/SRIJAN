@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { computeLayout, DISPLAY, BODY, type Content, heroPalette, type Item, type Layout } from "./glass/layout";
+import { computeLayout, COPY, DISPLAY, BODY, type Content, heroPalette, type Item, type Layout } from "./glass/layout";
 import type { GlassScene } from "./glass/scene";
 import { useSession } from "./Session";
 import { HeroIntro } from "./HeroIntro";
@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { label: "Explore", href: "/creators" },
   { label: "Book a service", href: "/book" },
   { label: "For brands", href: "/brands" },
+  COPY.cta,
 ];
 
 const ACCOUNT = {

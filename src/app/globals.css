@@ -866,6 +866,12 @@ a.gh-item, button.gh-item { cursor: pointer; }
 .gh-intro-brand { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
 .gh-intro-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); flex-wrap: wrap; }
 .gh-intro-links a { font-size: 15px; font-weight: 600; color: var(--ink-2); padding: 6px 10px; border-radius: 10px; text-decoration: none; }
+@media (max-width: 640px) {
+  .gh-intro-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 10px; }
+  .gh-intro-links { display: contents; }
+  .gh-intro-links a { font-size: 13px; text-align: center; padding: 8px 4px; }
+  .gh-intro-links a:last-child { grid-area: 1 / 2; text-align: right; }
+}
 .gh-intro-copy { margin-top: auto; margin-bottom: auto; max-width: 48rem; }
 .gh-intro-eyebrow { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: var(--muted); }
 .gh-intro-h1 {
