@@ -5,6 +5,7 @@ import { computeLayout, COPY, DISPLAY, BODY, type Content, heroPalette, type Ite
 import type { GlassScene } from "./glass/scene";
 import { useSession } from "./Session";
 import { HeroIntro } from "./HeroIntro";
+import { SrijanLogo } from "./SrijanLogo";
 
 const NAV_LINKS = [
   { label: "Explore", href: "/creators" },
@@ -173,17 +174,8 @@ export function GlassHero() {
       style.filter = on ? "brightness(0.93)" : undefined;
       style.borderRadius = it.h / 2;
     }
-    if (!live && it.kind === "mark") {
-      style.background = fill;
-      style.borderRadius = it.w * 0.28;
-    }
     // A link's tap area is grown to `hit` by a `::after` in the stylesheet, which reads this.
     if (it.hit) (style as Record<string, unknown>)["--gh-hit"] = `${it.hit}px`;
-    // The full stop after the wordmark: a filled circle, not a glyph.
-    if (!live && it.kind === "dot") {
-      style.background = fill;
-      style.borderRadius = "50%";
-    }
     const events = {
       onPointerEnter: () => setHover(it.id),
       onPointerLeave: () => setHover((h) => (h === it.id ? null : h)),
@@ -194,7 +186,7 @@ export function GlassHero() {
     if (it.href)
       return (
         <Link key={it.id} href={it.href} className={cls} style={style} aria-label={it.kind === "mark" ? "Srijan home" : undefined} {...events}>
-          {it.text}
+          {it.kind === "mark" ? <SrijanLogo onLoad={(image) => sceneRef.current?.setLogo(image)} /> : it.text}
         </Link>
       );
     return (
@@ -241,7 +233,7 @@ export function GlassHero() {
           <p>{by("eyebrow")}</p>
           <h1>{by("h1")}</h1>
           <p>{by("sub")}</p>
-          <div>{by("cta")}</div>
+          <div data-tour="join">{by("cta")}</div>
           <p>{by("foot")}</p>
         </div>
       )}

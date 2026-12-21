@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { LOGO_FILE, LOGO_RATIO } from "@/lib/logo";
 import { ImageResponse } from "next/og";
 
 /**
@@ -16,9 +19,9 @@ export const OG_CONTENT_TYPE = "image/png";
 
 const INK = "#06030b";
 const VIOLET = "#9f1eff";
-const PINK = "#e879f9";
 
-export function ogImage({ title, subtitle, tag }: { title: string; subtitle: string; tag?: string }) {
+export async function ogImage({ title, subtitle, tag }: { title: string; subtitle: string; tag?: string }) {
+  const logo = await readFile(join(process.cwd(), "public", LOGO_FILE), "base64");
   return new ImageResponse(
     (
       <div
@@ -50,16 +53,13 @@ export function ogImage({ title, subtitle, tag }: { title: string; subtitle: str
         />
 
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 13,
-              background: `linear-gradient(135deg, ${VIOLET}, ${PINK})`,
-              display: "flex",
-            }}
+          <img
+            src={`data:image/jpeg;base64,${logo}`}
+            alt="Srijan Club"
+            width={196}
+            height={196 / LOGO_RATIO}
+            style={{ objectFit: "cover", borderRadius: 12 }}
           />
-          <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: -1 }}>srijan.</div>
           {tag ? (
             <div
               style={{

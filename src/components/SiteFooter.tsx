@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/domain/config";
 import { SOCIAL_PROFILES } from "@/lib/schema";
+import { SrijanLogo } from "./SrijanLogo";
 
 const COLUMNS = [
   {
@@ -46,8 +47,7 @@ export function SiteFooter() {
       <div className="ft-top">
         <div className="ft-brand">
           <Link href="/" className="ft-logo" aria-label="Srijan home">
-            <span className="ft-mark" aria-hidden="true" />
-            srijan
+            <SrijanLogo />
           </Link>
           <p>Hire verified creators, book a same-day service, or run an influencer campaign.</p>
         </div>

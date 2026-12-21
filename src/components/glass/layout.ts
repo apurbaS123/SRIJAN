@@ -1,3 +1,4 @@
+import { LOGO_RATIO } from "@/lib/logo";
 import { body as bodyFont, display as displayFont } from "@/lib/fonts";
 /**
  * Layout + drawing for the glass hero.
@@ -27,7 +28,7 @@ export function heroPalette() {
 
 export interface Item {
   id: string;
-  kind: "text" | "pill" | "link" | "mark" | "dot";
+  kind: "text" | "pill" | "link" | "mark";
   group: "eyebrow" | "h1" | "sub" | "cta" | "foot" | "nav";
   text: string;
   /** Left edge (or right edge when align is "right"), block px. */
@@ -105,20 +106,6 @@ export function measure(text: string, weight: number, size: number, family: stri
   return w;
 }
 
-/**
- * How far a line box's baseline sits below its vertical centre, for a line box of
- * `line-height: 1` — the same figure `drawText` puts the text on, so anything lined up with this
- * lands on the baseline in both the canvas and the DOM layer.
- */
-export function baselineDrop(weight: number, size: number, family: string) {
-  const c = ctx2d();
-  c.font = font(weight, size, family);
-  const m = c.measureText("n");
-  const a = m.fontBoundingBoxAscent ?? size * 0.8;
-  const d = m.fontBoundingBoxDescent ?? size * 0.2;
-  return (a - d) / 2;
-}
-
 function wrap(text: string, maxW: number, weight: number, size: number, family: string) {
   const words = text.split(" ");
   const lines: string[] = [];
@@ -162,16 +149,11 @@ export function computeLayout(W: number, H: number, content: Content, palette: L
   // Nav links sit centred between brand and account; when that row is too tight
   // (phones) they drop to a second row of the nav slab instead of disappearing.
   const navPad = px(40, 18);
-  const markSize = px(24, 18);
-  const brandX = navPad + markSize + px(12, 8);
-  const brandSize = px(26, 20);
-  const brandW = measure("srijan", 800, brandSize, DISPLAY, -0.03);
-  // The full stop after the wordmark, same as the header logo on every other page.
-  const dotSize = Math.max(brandSize * 0.27, 5);
-  const dotGap = Math.max(brandSize * 0.18, 4);
-  const brandEnd = brandX + brandW + dotGap + dotSize;
   const accountSize = px(15, 13);
   const accountW = measure(content.account.label, 700, accountSize, BODY);
+  const brandW = Math.min(px(140, 112), bw - 2 * navPad - accountW - 16);
+  const brandH = brandW / LOGO_RATIO;
+  const brandEnd = navPad + brandW;
   const linkSize = px(15, 13);
   const linkPad = phone ? 10 : px(16, 12);
   const linkWs = content.navLinks.map((l) => measure(l.label, 600, linkSize, BODY) + 2 * linkPad);
@@ -181,7 +163,7 @@ export function computeLayout(W: number, H: number, content: Content, palette: L
   const inline = inlineX + linkGap(inlineGap) < bw - navPad - accountW - px(32, 16);
   // Keep For brands and Join as creator together when the four pills need two rows.
   const split = linkGap(inlineGap) > bw - 16;
-  const navH = split ? 142 : Math.max(bh * 0.108, 56) + (inline ? 0 : linkSize * 2.4);
+  const navH = split ? 142 : Math.max(bh * 0.108, 56, brandH + 16) + (inline ? 0 : linkSize * 2.4);
   const navCy = split ? 25 : inline ? navH / 2 : navH * 0.34;
   // 44px where there is room for it. On a second row the gap between the two rows is the limit:
   // bands that met would hand a tap to whichever link is painted last, not the one under the
@@ -201,19 +183,8 @@ export function computeLayout(W: number, H: number, content: Content, palette: L
 
   // ── Nav slab ────────────────────────────────────────────
   items.push({
-    id: "mark", kind: "mark", group: "nav", text: "", x: navPad, cy: navCy, w: markSize, h: markSize,
-    size: markSize, weight: 800, family: DISPLAY, tracking: 0, fill: purple, align: "left", href: "/", hit: navHit,
-  });
-  text({
-    id: "brand", kind: "link", group: "nav", text: "srijan", x: brandX, cy: navCy,
-    size: brandSize, weight: 800, family: DISPLAY, tracking: -0.03, fill: ink, href: "/", hit: navHit,
-  });
-  // Sits on the wordmark's baseline, like the full stop it is: the dot's bottom edge and the foot
-  // of the "n" are the same line.
-  items.push({
-    id: "brand-dot", kind: "dot", group: "nav", text: "", x: brandX + brandW + dotGap,
-    cy: navCy + baselineDrop(800, brandSize, DISPLAY) - dotSize / 2,
-    w: dotSize, h: dotSize, size: dotSize, weight: 400, family: DISPLAY, tracking: 0, fill: ink, align: "left",
+    id: "mark", kind: "mark", group: "nav", text: "", x: navPad, cy: navCy, w: brandW, h: brandH,
+    size: brandH, weight: 800, family: DISPLAY, tracking: 0, fill: ink, align: "left", href: "/", hit: navHit,
   });
   text({
     id: "account", kind: "link", group: "nav", text: content.account.label, x: bw - navPad, cy: navCy,
@@ -359,7 +330,7 @@ function drawText(c: CanvasRenderingContext2D, it: Item, fill: string, x: number
 }
 
 /** Paints the whole block (nav + panel) into `canvas` at `scale` px per block px. */
-export function drawPage(canvas: HTMLCanvasElement, L: Layout, hover: string | null, scale: number) {
+export function drawPage(canvas: HTMLCanvasElement, L: Layout, hover: string | null, scale: number, logo?: HTMLImageElement) {
   const w = Math.round(L.bw * scale);
   const h = Math.round(L.bh * scale);
   if (canvas.width !== w || canvas.height !== h) {
@@ -383,16 +354,15 @@ export function drawPage(canvas: HTMLCanvasElement, L: Layout, hover: string | n
     const on = hover === it.id;
     const x = it.align === "right" ? it.x - it.w : it.x;
     if (it.kind === "mark") {
-      c.fillStyle = it.fill;
-      roundRect(c, x, it.cy - it.h / 2, it.w, it.h, it.w * 0.28);
-      c.fill();
-      continue;
-    }
-    if (it.kind === "dot") {
-      c.fillStyle = it.fill;
-      c.beginPath();
-      c.arc(x + it.w / 2, it.cy, it.w / 2, 0, Math.PI * 2);
-      c.fill();
+      if (!logo) continue;
+      const sourceH = logo.naturalWidth / LOGO_RATIO;
+      const top = it.cy - it.h / 2;
+      c.save();
+      roundRect(c, x, top, it.w, it.h, 8);
+      c.clip();
+      c.imageSmoothingQuality = "high";
+      c.drawImage(logo, 0, (logo.naturalHeight - sourceH) / 2, logo.naturalWidth, sourceH, x, top, it.w, it.h);
+      c.restore();
       continue;
     }
     if (it.kind === "pill") {

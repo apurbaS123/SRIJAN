@@ -185,6 +185,7 @@ export class GlassScene {
   private printMat: THREE.MeshBasicMaterial;
   private texture: THREE.CanvasTexture;
   private pageCanvas = document.createElement("canvas");
+  private logo?: HTMLImageElement;
   private glow: GlowUniforms = {
     uPointer: { value: new THREE.Vector3() },
     uGlow: { value: 0 },
@@ -270,6 +271,11 @@ export class GlassScene {
     this.redraw();
   }
 
+  setLogo(image: HTMLImageElement) {
+    this.logo = image;
+    this.redraw();
+  }
+
   setHover(id: string | null) {
     if (id === this.hoverItem) return;
     this.hoverItem = id;
@@ -331,7 +337,7 @@ export class GlassScene {
     if (this.pageCanvas.width !== Math.round(L.bw * scale) || this.pageCanvas.height !== Math.round(L.bh * scale)) {
       this.texture.dispose();
     }
-    drawPage(this.pageCanvas, L, this.hoverItem, scale);
+    drawPage(this.pageCanvas, L, this.hoverItem, scale, this.logo);
     this.texture.needsUpdate = true;
   }
 

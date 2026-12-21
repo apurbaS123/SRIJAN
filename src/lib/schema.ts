@@ -11,6 +11,7 @@
 import { SERVICES, SUPPORT_EMAIL, SUPPORT_PHONE, sellable } from "@/lib/domain/config";
 import type { ServiceKey } from "@/lib/domain/types";
 import { SITE, SITE_DESCRIPTION } from "@/lib/seo";
+import { LOGO_URL } from "@/lib/logo";
 
 /**
  * Srijan's profiles elsewhere, and the single most valuable line in this file.
@@ -61,7 +62,7 @@ export function organizationSchema(base: string) {
     "@id": ORG_ID(base),
     name: SITE,
     url: base,
-    logo: { "@type": "ImageObject", url: `${base}/logo.png` },
+    logo: { "@type": "ImageObject", url: `${base}${LOGO_URL}` },
     image: `${base}/opengraph-image`,
     description: SITE_DESCRIPTION,
     areaServed,

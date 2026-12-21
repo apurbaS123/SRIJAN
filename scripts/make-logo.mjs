@@ -1,16 +1,5 @@
 /**
- * Renders the Srijan logo lockup — the gradient mark, the "srijan" wordmark and its full stop — to
- * a PNG in public/.
- *
- * There is no image file behind the logo anywhere in the app: the header draws it in CSS and the
- * hero draws it on a canvas that is then printed onto the WebGL shards. So when something outside
- * the app needs the logo as a picture (a deck, an email signature, a social profile), this is where
- * it comes from, rather than somebody screenshotting the hero and cropping it.
- *
- * The geometry is the hero's own, in `src/components/glass/layout.ts`, kept in the same proportions
- * to the mark so the two can't drift apart:
- *   wordmark size  = 26/24 of the mark      mark → word gap = 12/24 of the mark
- *   dot diameter   = 0.27 of the wordmark   word → dot gap  = 0.18 of the wordmark
+ * Exports the legacy Srijan wordmark as a PNG. The live site uses public/logo srijan.jpeg.
  *
  *   node scripts/make-logo.mjs [--mark 512] [--out public/logo.png] [--bg "#12001f"]
  *
@@ -21,7 +10,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 
-// Same stops as --grad-primary in globals.css, and as the mark on the hero.
 const GRAD = [
   [0, "#7c3aed"],
   [0.6, "#c026d3"],

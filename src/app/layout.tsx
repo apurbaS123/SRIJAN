@@ -6,7 +6,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { DemoNotifications } from "@/components/DemoNotifications";
 import { ReviewGate } from "@/components/ReviewGate";
 import { HelpButton } from "@/components/HelpButton";
-import { FirstVisitGuide } from "@/components/FirstVisitGuide";
 import { siteUrl } from "@/lib/server/env";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -54,7 +53,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
           <HelpButton />
           <ReviewGate />
-          <FirstVisitGuide />
         </SessionProvider>
       </body>
     </html>

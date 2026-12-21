@@ -208,18 +208,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .header-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
 .nav-group { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
 .nav-toggle { display: none; }
-.logo {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 26px;
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--ink);
+.logo { display: inline-flex; align-items: center; text-decoration: none; }
+.srijan-logo {
+  display: block;
+  width: 126px;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
 }
-.logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); display: inline-block; margin-top: 10px; }
+.gh-mark .srijan-logo { width: 100%; height: 100%; }
+.gh-live .gh-mark .srijan-logo { opacity: 0; }
 .logo small {
   font-family: var(--body);
   font-size: 12px;
@@ -863,7 +861,6 @@ a.gh-item, button.gh-item { cursor: pointer; }
   gap: 16px;
 }
 .gh-intro-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.gh-intro-brand { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
 .gh-intro-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); flex-wrap: wrap; }
 .gh-intro-links a { font-size: 15px; font-weight: 600; color: var(--ink-2); padding: 6px 10px; border-radius: 10px; text-decoration: none; }
 @media (max-width: 640px) {
@@ -980,16 +977,8 @@ a.gh-item, button.gh-item { cursor: pointer; }
   gap: clamp(28px, 4vw, 64px);
   padding: clamp(40px, 4.4vw, 72px) max(20px, 8vw) 0;
 }
-.ft-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 800 28px / 1 var(--display);
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  text-decoration: none;
-}
-.ft-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--purple); }
+.ft-logo { display: inline-block; }
+.ft-logo .srijan-logo { width: 168px; }
 .ft-brand p { margin: 14px 0 0; max-width: 300px; }
 .ft-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .site-footer h2 {

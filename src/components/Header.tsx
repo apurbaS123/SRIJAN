@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "./Session";
 import { call } from "@/lib/client/api";
 import { ThemeToggle } from "./ThemeToggle";
+import { SrijanLogo } from "./SrijanLogo";
 
 const LINKS = {
   guest: [
@@ -68,7 +69,7 @@ export function Header() {
     <header className="header">
       <div className="container header-inner">
         <Link href={role === "creator" ? "/creator" : role === "ops" ? "/ops" : "/"} className="logo" aria-label="Srijan home">
-          srijan<span className="logo-dot" />
+          <SrijanLogo />
           {role === "creator" && <small>for creators</small>}
           {role === "ops" && <small>ops</small>}
         </Link>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COPY } from "./glass/layout";
+import { SrijanLogo } from "./SrijanLogo";
 
 /**
  * The hero's words as ordinary DOM.
@@ -22,8 +23,8 @@ export function HeroIntro({ navLinks, account }: { navLinks: { label: string; hr
   return (
     <div className="gh-intro">
       <nav className="gh-intro-nav" aria-label="Main">
-        <Link href="/" className="gh-intro-brand">
-          srijan<span aria-hidden="true">.</span>
+        <Link href="/" aria-label="Srijan home">
+          <SrijanLogo />
         </Link>
         <span className="gh-intro-links">
           {navLinks.map((l) => (
@@ -42,7 +43,7 @@ export function HeroIntro({ navLinks, account }: { navLinks: { label: string; hr
             {line}
           </p>
         ))}
-        <p className="gh-intro-cta">
+        <p className="gh-intro-cta" data-tour="join">
           <Link href={COPY.cta.href} className="btn btn-accent">
             {COPY.cta.label}
           </Link>
