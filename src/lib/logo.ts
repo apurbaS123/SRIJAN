@@ -1,4 +1,4 @@
-export const LOGO_FILE = "logo srijan.jpeg";
+export const LOGO_FILE = "logo srijan.png";
 export const LOGO_URL = `/${encodeURIComponent(LOGO_FILE)}`;
 
 // Frame the central wordmark in the square JPEG without stretching it.
