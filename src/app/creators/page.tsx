@@ -8,30 +8,16 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { Collapsible } from "@/components/Collapsible";
 import { siteUrl } from "@/lib/server/env";
 
-/**
- * Read on each request, so a creator verified an hour ago is in the HTML.
- *
- * The page is dynamic in any case — `Browse` reads the query string — but saying so here is what
- * stops the server-rendered list below from being frozen at build time, when there are no
- * creators at all.
- */
+// Read fresh availability on each visit. Only the count and results wait for it.
 export const dynamic = "force-dynamic";
 
-/**
- * The public directory.
- *
- * `Browse` does the filtering, which means it reads the query string, which means Next renders it
- * in the browser and puts this page's Suspense fallback in the HTML instead. That fallback used to
- * be the word "Loading…" — so the directory, the page most worth finding in a search, had no
- * heading and no creators in its markup.
- *
- * The fallback is now the real thing: the heading, the standing copy and every verified creator,
- * rendered on the server from the same data and in the same order `Browse` will ask for. When the
- * interactive version takes over it replaces like with like, so there is nothing to see and
- * nothing to shift.
- */
-export default async function CreatorsPage() {
-  const creators = await publicCreators();
+async function CreatorCount({ creators }: { creators: ReturnType<typeof publicCreators> }) {
+  const count = (await creators).length;
+  return count ? `${count} verified ${count === 1 ? "creator" : "creators"}` : "Verified creators across India";
+}
+
+export default function CreatorsPage() {
+  const creators = publicCreators();
   const services = SERVICES.map((s) => s.label).join(", ").toLowerCase();
 
   const base = siteUrl() || "https://srijanclub.in";
@@ -46,9 +32,9 @@ export default async function CreatorsPage() {
         </Link>
       </div>
       <p className="muted">
-        {creators.length
-          ? `${creators.length} verified ${creators.length === 1 ? "creator" : "creators"} — ${services}.`
-          : `Verified creators across India — ${services}.`}{" "}
+        <Suspense fallback="Verified creators across India">
+          <CreatorCount creators={creators} />
+        </Suspense> — {services}.{" "}
         Search by name or skill, narrow by craft or by who is online right now, and pay only once your creator has accepted the job.
       </p>
 
@@ -61,13 +47,7 @@ export default async function CreatorsPage() {
         </p>
       </Collapsible>
 
-      {/* `Browse` reads the query string, so this page is rendered per request (above) and
-          `Browse` renders on the server too — the Suspense boundary is belt and braces for a
-          build where it bails to the client instead. Either way the creators are already in the
-          HTML, because the list is handed to it rather than fetched by it. */}
-      <Suspense fallback={<p className="muted">Searching…</p>}>
-        <Browse initial={creators} />
-      </Suspense>
+      <Browse initial={creators} />
     </div>
   );
 }

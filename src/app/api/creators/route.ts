@@ -8,22 +8,19 @@ import { verifyOtp } from "@/lib/server/auth";
 import { hashNewPassword, passwordProblem } from "@/lib/server/password";
 import { limitByIp } from "@/lib/server/rateLimit";
 import { creatorVerificationMode } from "@/lib/server/digilocker";
-import type { ServiceKey } from "@/lib/domain/types";
+import { filterCreators } from "@/lib/domain/directory";
 
 /** Public directory: ?service=videography&state=assam&available=1 */
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
-  const service = q.get("service") as ServiceKey | null;
-  const state = q.get("state");
-  const availableOnly = q.get("available") === "1";
-  const text = (q.get("q") ?? "").trim().toLowerCase().slice(0, 100);
+  const filters = {
+    service: q.get("service") ?? "",
+    state: q.get("state") ?? "",
+    available: q.get("available") === "1",
+    q: q.get("q") ?? "",
+  };
   return api(({ db }) =>
-    db.creators
-      .filter((c) => c.verification === "verified")
-      .filter((c) => !service || c.services.some((s) => s.key === service))
-      .filter((c) => !state || c.stateId === state)
-      .filter((c) => !availableOnly || c.available)
-      .filter((c) => !text || `${c.name} ${c.bio} ${c.services.map((s) => s.title).join(" ")}`.toLowerCase().includes(text))
+    filterCreators(db.creators.filter((c) => c.verification === "verified"), filters)
       .map(creatorPublic)
       .sort((a, b) => Number(b.available) - Number(a.available) || (b.rating ?? 0) - (a.rating ?? 0)),
     { read: true },

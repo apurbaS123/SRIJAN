@@ -86,8 +86,7 @@ function client() {
 }
 
 /**
- * The Postgres connection, or null when this server is running on the JSON file instead. Only the
- * document store (./uploads.ts) uses it: everything else goes through `withDb`, which also locks.
+ * Shared by the document store and public directory. Null for local JSON storage.
  */
 export function storeSql() {
   return DATABASE_URL ? client() : null;

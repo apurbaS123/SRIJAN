@@ -25,14 +25,16 @@ export function tickAll(db: DB, now: number) {
     const reminder = tickBooking(db, b, now);
     if (reminder) alerts.push(reminder);
   }
-  // Profiles saved before the rename keep their own copy of this title.
-  for (const c of db.creators) for (const s of c.services) if (s.title === "1-day shoot") s.title = "1-day service";
-  // Records from before Srijan covered more than six cities carried a cityId and a zoneId from
-  // fixed lists. Their coordinates were real, so they are kept; only the labels are rebuilt.
-  for (const c of db.creators) migratePlace(c);
+  for (const c of db.creators) migrateCreator(c);
   for (const b of db.bookings) if (!b.online) migratePlace(b);
   pruneNotifications(db, now);
   return alerts;
+}
+
+/** Apply the same legacy profile conversions on full and directory-only reads. */
+export function migrateCreator(c: Creator) {
+  for (const s of c.services) if (s.title === "1-day shoot") s.title = "1-day service";
+  migratePlace(c);
 }
 
 /**

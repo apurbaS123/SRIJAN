@@ -4,16 +4,18 @@
 import postgres from "postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { at, seedDb } from "./fixtures/seed";
-import { ensureSchema, load, save } from "@/lib/server/pg";
+import { ensureSchema, load, save, verifiedCreators } from "@/lib/server/pg";
 import type { DB } from "@/lib/domain/types";
 
 const URL_ = process.env.TEST_DATABASE_URL;
 const local = !!URL_ && ["localhost", "127.0.0.1"].includes(new URL(URL_).hostname);
 const T0 = Date.UTC(2026, 9, 26, 4, 30);
-const empty = (): DB => ({ version: 1, seq: 1000, users: [], creators: [], bookings: [], offers: [], ledger: [], campaigns: [], otps: [] });
+const empty = (): DB => ({ version: 1, seq: 1000, users: [], creators: [], bookings: [], offers: [], ledger: [], campaigns: [], otps: [], notifications: [] });
 
 describe.skipIf(!local)("Postgres store", () => {
-  const sql = postgres(URL_ ?? "postgres://localhost/none", { ssl: false, prepare: false, onnotice: false, max: 4 });
+  const sql = postgres(URL_ ?? "postgres://localhost/none", {
+    ssl: false, prepare: false, onnotice: false, max: 4, connection: { lock_timeout: 2000 },
+  });
   const read = () => sql.begin((tx) => load(tx));
 
   beforeEach(async () => {
@@ -30,7 +32,7 @@ describe.skipIf(!local)("Postgres store", () => {
 
     await ensureSchema(sql, empty);
     const { db } = await read();
-    expect(db).toEqual(JSON.parse(JSON.stringify(seed)));
+    expect(db).toEqual(JSON.parse(JSON.stringify({ ...empty(), ...seed })));
     // A campaign without an agreed budget keeps `null` (not missing).
     expect(db.campaigns.some((c) => c.budget === null)).toBe(true);
 
@@ -61,6 +63,28 @@ describe.skipIf(!local)("Postgres store", () => {
     expect(db.seq).toBe(before.seq + 5);
   });
 
+  it("reads only verified creators in insertion order, with no cached verification decisions", async () => {
+    const seed = seedDb(T0);
+    await ensureSchema(sql, () => seed);
+    const expected = seed.creators.filter((c) => c.verification === "verified").map((c) => c.id);
+    expect((await verifiedCreators(sql)).map((c) => c.id)).toEqual(expected);
+    await sql`update srijan.creators set data = data || '{"verification":"pending"}'::jsonb where id = ${expected[0]}`;
+    expect((await verifiedCreators(sql)).map((c) => c.id)).toEqual(expected.slice(1));
+  });
+
+  it("checks an existing schema without blocking readers and repairs missing protections", async () => {
+    await ensureSchema(sql, empty);
+    await sql.begin(async (tx) => {
+      await tx`select 1 from srijan.creators`;
+      // Reissuing ALTER TABLE here would wait for this read transaction.
+      await ensureSchema(sql, empty);
+    });
+    await sql`alter table srijan.creators disable row level security`;
+    await ensureSchema(sql, empty);
+    const [table] = await sql`select rowsecurity from pg_tables where schemaname = 'srijan' and tablename = 'creators'`;
+    expect(table!.rowsecurity).toBe(true);
+  });
+
   it("fills the readable columns from each record", async () => {
     await ensureSchema(sql, () => seedDb(T0));
     const [u] = await sql`select name, email, role, created_at from srijan.users where id = 'u_priya'`;
@@ -89,7 +113,7 @@ describe.skipIf(!local)("Postgres store", () => {
     const cols = await sql`select column_name from information_schema.columns where table_schema = 'srijan' and table_name = 'creators'`;
     expect(cols.map((r) => r.column_name)).not.toContain("area");
     // The records themselves are untouched by any of it.
-    expect((await read()).db).toEqual(JSON.parse(JSON.stringify(seedDb(T0))));
+    expect((await read()).db).toEqual(JSON.parse(JSON.stringify({ ...empty(), ...seedDb(T0) })));
 
     // And a second start-up leaves the columns exactly as they now are.
     await ensureSchema(sql, empty);

@@ -7,7 +7,7 @@
 //
 // Every request locks the single `srijan.meta` row first, so requests still run one at a time.
 import postgres from "postgres";
-import type { DB } from "@/lib/domain/types";
+import type { Creator, DB } from "@/lib/domain/types";
 
 type Tx = postgres.TransactionSql;
 type Collection = Exclude<keyof DB, "version" | "seq">;
@@ -168,6 +168,30 @@ const emptySnapshot = (): Snapshot => new Map(ENTRIES.map(([field]) => [field, n
  */
 const readsKey = (expr: string) => /'([^']+)'/.exec(expr)?.[1] ?? "";
 
+/** On a cold start even an unchanged ALTER TABLE takes an exclusive lock.
+ * A session request arriving with Explore would otherwise block the directory
+ * until setup finished checking every other table. Fall back to locked setup
+ * for missing tables, disabled row security, or changed generated columns. */
+async function schemaCurrent(sql: postgres.Sql) {
+  const rows = await sql`
+    select t.tablename, c.column_name, c.generation_expression
+    from pg_catalog.pg_tables t
+    left join information_schema.columns c on c.table_schema = t.schemaname
+      and c.table_name = t.tablename and c.is_generated = 'ALWAYS'
+    where t.schemaname = 'srijan' and t.rowsecurity`;
+  if (!rows.some((row) => row.tablename === "meta")) return false;
+  for (const [, table] of ENTRIES) {
+    const columns = rows.filter((row) => row.tablename === table.name);
+    if (columns.length !== table.columns.length) return false;
+    for (const [name, , expr] of table.columns) {
+      const column = columns.find((row) => row.column_name === name);
+      if (!column || !String(column.generation_expression).includes(`'${readsKey(expr)}'`)) return false;
+    }
+  }
+  const [meta] = await sql`select 1 from srijan.meta where id = 1`;
+  return !!meta;
+}
+
 async function reconcileColumns(tx: Tx, t: Table) {
   const live = await tx`
     select column_name, generation_expression
@@ -196,6 +220,7 @@ async function reconcileColumns(tx: Tx, t: Table) {
 }
 
 export async function ensureSchema(sql: postgres.Sql, initialDb: () => DB) {
+  if (await schemaCurrent(sql)) return;
   await sql.begin(async (tx) => {
     // Several server copies may start at once: let one set up while the others wait.
     await tx`select pg_advisory_xact_lock(724110)`;
@@ -220,6 +245,12 @@ export async function ensureSchema(sql: postgres.Sql, initialDb: () => DB) {
     await tx`insert into srijan.meta (id, version, seq) values (1, ${db.version}, ${db.seq})`;
     await save(tx, emptySnapshot(), db, { version: db.version, seq: db.seq });
   });
+}
+
+/** Read the directory in one snapshot. Preserve insertion order for ties in ranking. */
+export async function verifiedCreators(sql: postgres.Sql): Promise<Creator[]> {
+  const rows = await sql`select data from srijan.creators where data->>'verification' = 'verified' order by ord`;
+  return rows.map((row) => parse<Creator>(row.data));
 }
 
 /**
