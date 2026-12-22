@@ -1,5 +1,5 @@
 /**
- * Exports the legacy Srijan wordmark as a PNG. The live site uses public/logo srijan.jpeg.
+ * Exports the legacy Srijan wordmark as a PNG. The live site uses the assets in src/lib/logo.ts.
  *
  *   node scripts/make-logo.mjs [--mark 512] [--out public/logo.png] [--bg "#12001f"]
  *

@@ -186,7 +186,7 @@ export function GlassHero() {
     if (it.href)
       return (
         <Link key={it.id} href={it.href} className={cls} style={style} aria-label={it.kind === "mark" ? "Srijan home" : undefined} {...events}>
-          {it.kind === "mark" ? <SrijanLogo onLoad={(image) => sceneRef.current?.setLogo(image)} /> : it.text}
+          {it.kind === "mark" ? <SrijanLogo onLoad={(theme, image) => sceneRef.current?.setLogo(theme, image)} /> : it.text}
         </Link>
       );
     return (

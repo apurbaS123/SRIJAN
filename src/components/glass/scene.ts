@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { drawPage, type Layout } from "./layout";
+import type { Theme } from "../ThemeToggle";
 
 type V2 = [number, number];
 
@@ -185,7 +186,7 @@ export class GlassScene {
   private printMat: THREE.MeshBasicMaterial;
   private texture: THREE.CanvasTexture;
   private pageCanvas = document.createElement("canvas");
-  private logo?: HTMLImageElement;
+  private logos: Partial<Record<Theme, HTMLImageElement>> = {};
   private glow: GlowUniforms = {
     uPointer: { value: new THREE.Vector3() },
     uGlow: { value: 0 },
@@ -271,8 +272,8 @@ export class GlassScene {
     this.redraw();
   }
 
-  setLogo(image: HTMLImageElement) {
-    this.logo = image;
+  setLogo(theme: Theme, image: HTMLImageElement) {
+    this.logos[theme] = image;
     this.redraw();
   }
 
@@ -337,7 +338,7 @@ export class GlassScene {
     if (this.pageCanvas.width !== Math.round(L.bw * scale) || this.pageCanvas.height !== Math.round(L.bh * scale)) {
       this.texture.dispose();
     }
-    drawPage(this.pageCanvas, L, this.hoverItem, scale, this.logo);
+    drawPage(this.pageCanvas, L, this.hoverItem, scale, this.logos[L.palette.theme]);
     this.texture.needsUpdate = true;
   }
 

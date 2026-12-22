@@ -216,6 +216,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   object-fit: cover;
   border-radius: 8px;
 }
+.srijan-logo-dark, [data-theme="dark"] .srijan-logo-light { display: none; }
+[data-theme="dark"] .srijan-logo-dark { display: block; }
 .gh-mark .srijan-logo { width: 100%; height: 100%; }
 .gh-live .gh-mark .srijan-logo { opacity: 0; }
 .logo small {

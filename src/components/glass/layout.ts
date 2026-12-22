@@ -20,6 +20,7 @@ export function heroPalette() {
   const style = getComputedStyle(document.documentElement);
   const read = (key: string) => style.getPropertyValue("--" + key).trim();
   return {
+    theme: document.documentElement.dataset.theme === "dark" ? "dark" as const : "light" as const,
     bg: read("bg"), glass: read("surface"), exposure: Number(read("hero-exposure")), ink: read("ink"), muted: read("muted"),
     lime: read("lime"), purple: read("purple"), onLime: read("on-lime"), onPurple: read("on-purple"),
     link: read("link"),
