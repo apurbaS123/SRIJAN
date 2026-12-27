@@ -788,9 +788,22 @@ tr.alert td { background: var(--orange-soft); }
 }
 
 /* ============================================================
-   Selection colour
+   Text selection
    ============================================================ */
 ::selection { background: var(--action); color: var(--on-action); }
+
+/* Avoid accidental selection on controls and branding. */
+nav, .logo, button, .btn, summary, label, .star-row,
+.glass-hero, .brand-head, .site-footer, .auth-blade, .auth-submit {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Keep contact details and editable text selectable inside those areas. */
+a[href^="tel:"], a[href^="mailto:"], input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* ============================================================
    Glass hero (home) — smoked-glass shards, see GlassHero.tsx
@@ -812,7 +825,7 @@ tr.alert td { background: var(--orange-soft); }
   .glass-hero { min-height: 600px; }
 }
 
-/* Transparent, selectable copy of the printed text, mapped onto the slab */
+/* Text and links mapped onto the slab */
 .gh-layer { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
 .gh-layer > * { margin: 0; }
 .gh-layer h1 { font-size: inherit; background: none; -webkit-text-fill-color: initial; }
@@ -826,13 +839,10 @@ tr.alert td { background: var(--orange-soft); }
   white-space: nowrap;
   text-align: left;
   text-decoration: none;
-  cursor: text;
 }
 a.gh-item, button.gh-item { cursor: pointer; }
 .gh-pill { text-align: center; transition: filter 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
 .gh-item:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 8px; }
-.gh-live .gh-layer ::selection { background: var(--violet-glow); color: transparent; -webkit-text-fill-color: transparent; }
-.gh-static .gh-layer ::selection { background: var(--violet-glow); color: var(--ink); }
 
 /* Space held for a browser-only form, so its arrival doesn't shove the page down. */
 .form-skeleton { display: flex; flex-direction: column; gap: 16px; }
