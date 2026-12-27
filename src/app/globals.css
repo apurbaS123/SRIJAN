@@ -1001,10 +1001,11 @@ a.gh-item, button.gh-item { cursor: pointer; }
   transform: translateX(-50%);
   font: 800 21vw / 1 var(--display);
   letter-spacing: -0.04em;
-  color: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: #000;
   user-select: none;
   pointer-events: none;
 }
+[data-theme="dark"] .ft-wordmark { color: #fff; }
 .ft-hand { position: absolute; height: auto; pointer-events: none; user-select: none; }
 .ft-hand-left { left: 0; top: 0; width: 37vw; }
 .ft-hand-right { right: 0; top: 6vw; width: 31vw; }
