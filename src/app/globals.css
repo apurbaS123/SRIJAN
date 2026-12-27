@@ -1687,18 +1687,19 @@ p, li, td, th, dd, dt, .muted, .small, .tiny, .badge, .field label { overflow-wr
   inset: 0;
   z-index: -1;
   background: var(--bg);
+  opacity: 0.28;
   /* The sea rolls in with the card rather than arriving before it. */
-  animation: auth-backdrop-in 1.1s ease forwards;
+  animation: auth-backdrop-in 1.1s ease;
 }
+[data-theme="dark"] .auth-backdrop { opacity: 0.16; }
 
 @keyframes auth-backdrop-in {
   from { opacity: 0; }
-  to   { opacity: 0.16; }
 }
 
 /* The motion is decoration; the ground it rolls on is not, so that stays. */
 @media (prefers-reduced-motion: reduce) {
-  .auth-backdrop { animation: none; opacity: 0.16; }
+  .auth-backdrop { animation: none; }
 }
 
 /* ============================================================
