@@ -1,0 +1,111 @@
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 24px;
+  align-items: start;
+}
+
+.months {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  gap: 4px;
+}
+
+.months button,
+.calendar button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.months button {
+  width: 40px;
+  min-height: 40px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--violet-ink);
+}
+
+.months button:disabled { cursor: default; opacity: 0.3; }
+
+.months button:enabled,
+.calendar button:enabled {
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar span {
+  padding-block: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.calendar button {
+  height: 40px;
+  font-size: 14px;
+}
+
+.calendar button:disabled {
+  cursor: default;
+  color: var(--muted);
+  opacity: 0.55;
+  font-weight: 500;
+}
+
+.calendar button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.picker button:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--violet);
+}
+
+.picker button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+.time {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.time strong { line-height: 40px; }
+.time :global(.time-wheel) { width: calc(100% - 2px); }
+.time :global(.wheel) {
+  -webkit-mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+
+.selection {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--violet-ink);
+}
+
+@media (max-width: 600px) {
+  .picker { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .time { gap: 4px; }
+  .time :global(.time-wheel) { height: 148px; max-width: none; }
+  .time :global(.time-wheel-band) { inset-block: 52px; }
+  .time :global(.wheel) { padding-block: 52px; }
+}

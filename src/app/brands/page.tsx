@@ -6,9 +6,8 @@ import { CREATOR_SHARE } from "@/lib/domain/config";
 /**
  * The page a paying brand lands on, and so the one that least deserved to be a spinner.
  *
- * Everything above the form is server-rendered. The form itself cannot be: the call slots it
- * offers are the next five working days, counted from the current time, which the server and the
- * browser disagree about — so it waits for the browser and says so. That gate used to sit at the
+ * Everything above the form is server-rendered. The form waits for the browser because
+ * available dates and times depend on the current minute. That gate used to sit at the
  * top of the whole page, which is why this page's HTML was the word "Loading…" and nothing else.
  *
  * What a brand wants to know before filling anything in — what the call is, what it costs, what

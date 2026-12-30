@@ -17,7 +17,7 @@ function List() {
         </Link>
       </div>
       {loading && !data && <p className="muted">Loading…</p>}
-      {data?.length === 0 && <p className="muted">No bookings yet.</p>}
+      {data?.length === 0 && campaigns?.length === 0 && <p className="muted">No bookings yet.</p>}
       <div className="stack">
         {data?.map((b) => (
           <Link key={b.id} href={`/bookings/${b.id}`} className="card row between" style={{ textDecoration: "none", color: "inherit" }}>

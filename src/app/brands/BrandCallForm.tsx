@@ -1,12 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import { call, serverNow, useAction } from "@/lib/client/api";
+import { useEffect, useMemo, useState } from "react";
+import { call, serverNow, useAction, useTick } from "@/lib/client/api";
 import { ErrorNote, FormSkeleton } from "@/components/ui";
 import CodeSlots, { isCodeError } from "@/components/CodeSlots";
-import { when } from "@/lib/client/format";
+import { istInputValue, when } from "@/lib/client/format";
 import { useSession } from "@/components/Session";
 import Link from "next/link";
-import { STATES } from "@/lib/domain/config";
+import { CALL_DAYS_AHEAD, DAY, STATES } from "@/lib/domain/config";
+import { slotLabel, TimeWheel } from "@/components/TimeWheel";
+import { callTimes, callWindow } from "./callTimes";
+import styles from "./CallPicker.module.css";
 
 const GOALS = ["Product launch", "Brand awareness", "Store footfall", "Online sales", "App installs", "Event promotion"];
 /**
@@ -22,16 +25,49 @@ const NORTH_EAST = "All 8 NE states";
 /** `campaigns.ts` allows 10, and enforces it server-side. This is the same limit, said early. */
 const MAX_REGIONS = 10;
 const BUDGETS = ["₹1 – 3 lakh", "₹3 – 10 lakh", "₹10 lakh +", "Not sure yet"];
-const SLOTS = ["11:00", "14:30", "17:00"];
-const IST = 5.5 * 3600_000;
 
-function nextWorkdays(n: number) {
-  const out: string[] = [];
-  for (let d = 1; out.length < n && d < 14; d++) {
-    const day = new Date(serverNow() + IST + d * 86400_000);
-    if (day.getUTCDay() !== 0) out.push(day.toISOString().slice(0, 10));
+const monthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+const dateLabel = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+function CallCalendar({ min, max, value, onChange }: { min: string; max: string; value: string; onChange: (day: string) => void }) {
+  // The dates already represent IST days. Use UTC for calendar arithmetic in every browser.
+  const [view, setView] = useState(value.slice(0, 7));
+  const month = view < min.slice(0, 7) ? min.slice(0, 7) : view;
+  const first = new Date(`${month}-01`);
+  const count = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  function moveMonth(step: number) {
+    const next = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + step, 1));
+    setView(next.toISOString().slice(0, 7));
   }
-  return out;
+
+  return (
+    <div role="group" aria-label="Call date">
+      <div className={styles.months}>
+        <button type="button" aria-label="Previous month" disabled={min.startsWith(month)} onClick={() => moveMonth(-1)}>‹</button>
+        <strong aria-live="polite">{monthLabel.format(first)}</strong>
+        <button type="button" aria-label="Next month" disabled={max.startsWith(month)} onClick={() => moveMonth(1)}>›</button>
+      </div>
+      <div className={styles.calendar}>
+        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => <span key={day} aria-hidden="true">{day}</span>)}
+        {Array.from({ length: count }, (_, i) => {
+          const day = `${month}-${String(i + 1).padStart(2, "0")}`;
+          return (
+            <button
+              key={day}
+              type="button"
+              style={i === 0 ? { gridColumnStart: first.getUTCDay() + 1 } : undefined}
+              disabled={day < min || day > max}
+              aria-label={dateLabel.format(new Date(day))}
+              aria-pressed={day === value}
+              onClick={() => onChange(day)}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function Reminder({ id, text }: { id: string; text: string }) {
@@ -39,9 +75,16 @@ function Reminder({ id, text }: { id: string; text: string }) {
 }
 
 export function BrandCallForm() {
+  const { loading } = useSession();
+  // Wait for the browser clock and saved contact details before choosing defaults.
+  return loading ? <FormSkeleton rows={3} label="Loading the call booking form" /> : <CallFields />;
+}
+
+function CallFields() {
   const { session, refresh } = useSession();
   const signedIn = !!session?.user;
-  const days = nextWorkdays(5);
+  const now = useTick(15_000);
+  const { start, end } = callWindow(now);
   const [form, setForm] = useState({
     brandName: "",
     contactName: session?.user?.role === "client" ? session.user.name : "",
@@ -50,10 +93,17 @@ export function BrandCallForm() {
     goal: GOALS[0]!,
     regions: [NORTH_EAST],
     budgetRange: BUDGETS[1]!,
-    day: days[0]!,
-    slot: SLOTS[1]!,
+    day: istInputValue(now + DAY).slice(0, 10),
+    slot: "14:30",
     callMode: "video" as "video" | "phone" | "office",
   });
+  const slots = useMemo(() => callTimes(form.day, start, end), [form.day, start, end]);
+  function chooseDay(day: string) {
+    const times = callTimes(day, start, end);
+    if (!times.length) return;
+    const slot = times.includes(form.slot) ? form.slot : day === start.slice(0, 10) ? times[0] : times[times.length - 1];
+    setForm((f) => ({ ...f, day, slot }));
+  }
   const [done, setDone] = useState<{ code: string; callAt: number } | null>(null);
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -61,8 +111,9 @@ export function BrandCallForm() {
   const [remind, setRemind] = useState(false);
   const [remindEmail, setRemindEmail] = useState(false);
   const { busy, error, setError, run } = useAction();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (done) document.getElementById("call-confirmation")?.focus();
+  }, [done]);
   const set =<K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const blank = {
@@ -104,6 +155,12 @@ export function BrandCallForm() {
       showBox(firstBlank === "otp" && !otpSent ? "send-code" : firstBlank);
       return;
     }
+    const callAt = `${form.day}T${form.slot}`;
+    const limits = callWindow(serverNow());
+    if (callAt < limits.start || callAt > limits.end) {
+      setError("That time is no longer available. Please pick a new time.");
+      return;
+    }
     const r = await run(() =>
       call<{ code: string; callAt: number }>("/api/campaigns", {
         brandName: form.brandName,
@@ -113,7 +170,7 @@ export function BrandCallForm() {
         goal: form.goal,
         regions: form.regions,
         budgetRange: form.budgetRange,
-        callAt: `${form.day}T${form.slot}`,
+        callAt,
         callMode: form.callMode,
         ...(signedIn ? {} : { code: otp }),
       }),
@@ -124,20 +181,17 @@ export function BrandCallForm() {
     }
   }
 
-  // Dates depend on the current time, so render only in the browser.
-  if (!mounted) return <FormSkeleton rows={3} label="Loading the call booking form" />;
-
   if (done)
     return (
-      <div className="card stack">
+      <div className="card stack" id="call-confirmation" tabIndex={-1}>
         <h2>Call booked</h2>
-          <p>
-            Your campaign manager will call you on <b>{when(done.callAt)}</b>. Reference <b>{done.code}</b>.
-          </p>
-          <p className="muted small">What happens next: proposal and creator shortlist within 3 working days → sign online and pay 50% → approve every post → results report.</p>
-        <p className="small">
-          Follow your request any time in <Link href="/bookings">My bookings</Link>.
+        <p>
+          {form.callMode === "office" ? "Office visit" : form.callMode === "video" ? "Video call" : "Phone call"} on <b>{when(done.callAt)} IST</b>. Reference <b>{done.code}</b>.
         </p>
+        <p className="muted small">After your meeting, the team will share a proposal and creator shortlist within 3 working days.</p>
+        {(!session?.user || session.user.role === "client") && (
+          <p className="small">Follow your request any time in <Link href="/bookings">My bookings</Link>.</p>
+        )}
       </div>
     );
 
@@ -266,23 +320,21 @@ export function BrandCallForm() {
 
       <section className="card stack">
         <h2>Pick a time for the call</h2>
-        <div className="chips" role="group" aria-label="Day">
-          {days.map((d) => (
-            <button key={d} className={`chip${form.day === d ? " on-violet" : ""}`} onClick={() => set("day", d)}>
-              {new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}
-            </button>
-          ))}
+        <p className="small muted">Choose any future time within the next {CALL_DAYS_AHEAD} days.</p>
+        <div className={styles.picker}>
+          <CallCalendar min={start.slice(0, 10)} max={end.slice(0, 10)} value={form.day} onChange={chooseDay} />
+          <div className={styles.time}>
+            <strong>Call time (IST)</strong>
+            {slots.length > 0 && <TimeWheel slots={slots} value={form.slot} onChange={(slot) => set("slot", slot)} clock24 />}
+            <span className="hint">Scroll or tap · 24-hour clock</span>
+          </div>
         </div>
-        <div className="chips" role="group" aria-label="Time">
-          {SLOTS.map((s) => (
-            <button key={s} className={`chip${form.slot === s ? " on-violet" : ""}`} onClick={() => set("slot", s)}>
-              {s}
-            </button>
-          ))}
-        </div>
+        <p className={styles.selection} aria-live="polite" aria-atomic="true">
+          {slots.includes(form.slot) ? `${dateLabel.format(new Date(form.day))} · ${slotLabel(form.slot)} IST` : "Please choose a new date or time."}
+        </p>
         <div className="chips" role="group" aria-label="Call type">
           {(["video", "phone", "office"] as const).map((m) => (
-            <button key={m} className={`chip${form.callMode === m ? " on" : ""}`} onClick={() => set("callMode", m)}>
+            <button key={m} aria-pressed={form.callMode === m} className={`chip${form.callMode === m ? " on" : ""}`} onClick={() => set("callMode", m)}>
               {m === "video" ? "Video call" : m === "phone" ? "Phone" : "Office visit"}
             </button>
           ))}

@@ -10,7 +10,7 @@ import CodeSlots, { isCodeError } from "@/components/CodeSlots";
 import { AadhaarFields, EMPTY_AADHAAR, aadhaarForm, aadhaarReady, type AadhaarDraft } from "@/components/AadhaarFields";
 import { SOCIAL_PLATFORMS } from "@/lib/domain/config";
 import type { ServiceKey, SocialPlatform } from "@/lib/domain/types";
-import { CityField, EMPTY_PLACE, placeReady, type PlaceValue } from "@/components/CityField";
+import { CityField, EMPTY_PLACE, type PlaceValue } from "@/components/CityField";
 
 /** What a creator might work with, by service. Optional: shown on their profile and to the Srijan team. */
 const GEAR: Record<ServiceKey, string[]> = {
@@ -48,6 +48,7 @@ export function JoinForm() {
   const [codeSent, setCodeSent] = useState(false);
   const [password, setPassword] = useState("");
   const [aadhaar, setAadhaar] = useState<AadhaarDraft>(EMPTY_AADHAAR);
+  const [retryUpload, setRetryUpload] = useState(false);
 
   if (!meta) return <FormSkeleton rows={4} label="Loading the sign-up form" />;
   const toggle = (k: ServiceKey) => setServices((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
@@ -58,15 +59,10 @@ export function JoinForm() {
     if (await run(() => call("/api/session/otp", { email }))) setCodeSent(true);
   }
 
-  /**
-   * The account is created first, then the Aadhaar is uploaded to it — one button, two requests,
-   * because the account has to exist before a document can belong to it. If the upload is the part
-   * that fails, the account is already made and signed in, so /creator/kyc picks it up from there
-   * and asks for the documents again rather than making them start over.
-   */
+  // Creating the account consumes the code. A failed upload can be retried in that same session.
   async function submit() {
-    const r = await run(async () => {
-      const created = await call("/api/creators", {
+    if (!retryUpload) {
+      const created = await run(() => call("/api/creators", {
         name,
         email,
         phone,
@@ -83,14 +79,33 @@ export function JoinForm() {
         portfolio,
         social: { platform, url: socialUrl },
         followers: followers ? Number(followers) : undefined,
-      });
-      if (!digilocker) await callForm("/api/kyc/aadhaar", aadhaarForm(aadhaar));
-      return created;
-    });
-    if (r) {
-      await refresh();
-      router.push("/creator/kyc?welcome=1");
+      }));
+      if (!created) return;
     }
+    if (!digilocker) {
+      const uploaded = await run(() => callForm("/api/kyc/aadhaar", aadhaarForm(aadhaar)));
+      if (!uploaded) {
+        setRetryUpload(true);
+        void refresh();
+        return;
+      }
+    }
+    await refresh();
+    router.push("/creator/kyc?welcome=1");
+  }
+
+  if (retryUpload) {
+    return (
+      <section className="card stack">
+        <h2>Finish your verification</h2>
+        <p>Your account is ready. Check your Aadhaar details and retry the upload.</p>
+        <ErrorNote error={error} />
+        <AadhaarFields value={aadhaar} onChange={setAadhaar} disabled={busy} />
+        <button className="btn btn-primary btn-lg btn-block" disabled={busy || !aadhaarReady(aadhaar)} onClick={submit}>
+          {busy ? "Uploading…" : "Retry upload"}
+        </button>
+      </section>
+    );
   }
 
   return (

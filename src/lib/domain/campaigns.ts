@@ -1,5 +1,5 @@
 // Managed influencer campaigns: brand books a call → ops runs the deal → creators paid → Srijan keeps 30–35%.
-import { CAMPAIGN_COMMISSION, CAMPAIGN_STAGES } from "./config";
+import { CALL_DAYS_AHEAD, CAMPAIGN_COMMISSION, CAMPAIGN_STAGES, DAY } from "./config";
 import type { Campaign, CampaignStage, DB } from "./types";
 import { assert, cleanText, newId, nextCode, parseIstLocal, rupees } from "./util";
 
@@ -26,7 +26,7 @@ export function createCampaign(db: DB, input: NewCampaignInput, userId: string |
   assert(/^[+\d\s()-]+$/.test(phone) && phone.replace(/\D/g, "").length >= 10, "Enter a 10-digit phone number");
   const callAt = parseIstLocal(String(input.callAt ?? ""));
   assert(!Number.isNaN(callAt) && callAt > now, "Pick a call time in the future");
-  assert(callAt <= now + 90 * 24 * 60 * 60_000, "Pick a call time within the next 90 days");
+  assert(callAt <= now + CALL_DAYS_AHEAD * DAY, `Pick a call time within the next ${CALL_DAYS_AHEAD} days`);
   const callMode = input.callMode ?? "video";
   assert(CALL_MODES.includes(callMode), "Pick how you'd like to meet");
   const regionList = Array.isArray(input.regions) ? input.regions : [];

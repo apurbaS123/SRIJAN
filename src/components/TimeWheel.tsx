@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 
 /** Keep in step with .wheel-item in globals.css. */
 const ROW_PX = 44;
@@ -12,6 +12,7 @@ function hourLabel(hh: string) {
 
 /** One scrolling column. It settles on whichever row stops in the middle. */
 function Wheel({ label, values, value, onChange, format }: { label: string; values: string[]; value: string; onChange: (v: string) => void; format?: (v: string) => string }) {
+  const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const placed = useRef(false);
@@ -21,11 +22,14 @@ function Wheel({ label, values, value, onChange, format }: { label: string; valu
     const el = list.current;
     const i = values.indexOf(value);
     if (!el || i < 0) return;
-    if (Math.round(el.scrollTop / ROW_PX) !== i) el.scrollTo({ top: i * ROW_PX, behavior: placed.current ? "smooth" : "instant" });
+    if (Math.round(el.scrollTop / ROW_PX) !== i) {
+      const animate = placed.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollTo({ top: i * ROW_PX, behavior: animate ? "smooth" : "instant" });
+    }
     placed.current = true;
   }, [value, values]);
 
-  useEffect(() => () => clearTimeout(settle.current), []);
+  useEffect(() => () => clearTimeout(settle.current), [value, values]);
 
   function onScroll() {
     clearTimeout(settle.current);
@@ -46,9 +50,9 @@ function Wheel({ label, values, value, onChange, format }: { label: string; valu
   }
 
   return (
-    <div ref={list} className="wheel" role="listbox" aria-label={label} tabIndex={0} onScroll={onScroll} onKeyDown={onKeyDown}>
+    <div ref={list} className="wheel" role="listbox" aria-label={label} aria-activedescendant={`${id}-${value}`} tabIndex={0} onScroll={onScroll} onKeyDown={onKeyDown}>
       {values.map((v) => (
-        <div key={v} role="option" aria-selected={v === value} className={`wheel-item${v === value ? " on" : ""}`} onClick={() => onChange(v)}>
+        <div key={v} id={`${id}-${v}`} role="option" aria-selected={v === value} className={`wheel-item${v === value ? " on" : ""}`} onClick={() => onChange(v)}>
           {format ? format(v) : v}
         </div>
       ))}
@@ -56,14 +60,18 @@ function Wheel({ label, values, value, onChange, format }: { label: string; valu
   );
 }
 
-/**
- * A 12-hour time picker like a phone's alarm: hours (shown as "9 am") and minutes on two scrolling
- * wheels. `slots` and the value stay 24-hour "HH:mm", so nothing downstream has to change.
- */
-export function TimeWheel({ slots, value, onChange }: { slots: string[]; value: string; onChange: (slot: string) => void }) {
-  const hours = [...new Set(slots.map((s) => s.slice(0, 2)))];
+type TimeWheelProps = { slots: string[]; value: string; onChange: (slot: string) => void; clock24?: boolean };
+
+export function slotLabel(slot: string) {
+  const hour = Number(slot.slice(0, 2));
+  return `${hour % 12 || 12}:${slot.slice(3)} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** Hour and minute wheels. Both clock styles return IST values in 24-hour HH:mm format. */
+export function TimeWheel({ slots, value, onChange, clock24 }: TimeWheelProps) {
+  const hours = useMemo(() => [...new Set(slots.map((s) => s.slice(0, 2)))], [slots]);
   const hour = value.slice(0, 2);
-  const minutes = slots.filter((s) => s.startsWith(`${hour}:`)).map((s) => s.slice(3));
+  const minutes = useMemo(() => slots.filter((s) => s.startsWith(`${hour}:`)).map((s) => s.slice(3)), [slots, hour]);
 
   function pickHour(h: string) {
     const sameMinute = `${h}:${value.slice(3)}`;
@@ -73,7 +81,7 @@ export function TimeWheel({ slots, value, onChange }: { slots: string[]; value: 
   return (
     <div className="time-wheel">
       <div className="time-wheel-band" aria-hidden="true" />
-      <Wheel label="Hour" values={hours} value={hour} onChange={pickHour} format={hourLabel} />
+      <Wheel label="Hour" values={hours} value={hour} onChange={pickHour} format={clock24 ? undefined : hourLabel} />
       <span className="time-wheel-colon" aria-hidden="true">:</span>
       <Wheel label="Minute" values={minutes} value={value.slice(3)} onChange={(m) => onChange(`${hour}:${m}`)} />
     </div>

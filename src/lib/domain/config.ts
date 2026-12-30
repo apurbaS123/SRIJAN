@@ -152,6 +152,7 @@ export function paymentDeadline(acceptedAt: number, scheduledAt: number) {
 }
 
 export const CAMPAIGN_COMMISSION = { min: 0.3, max: 0.35, default: 0.3 };
+export const CALL_DAYS_AHEAD = 90;
 
 /**
  * `label` names a category of people, so it is plural: it heads a filter and a list. `one` is the
